@@ -17,8 +17,8 @@ function Brand() {
         data-himti-brand-target
         src="/logo-himti.png"
         alt=""
-        width="42"
-        height="46"
+        width="44"
+        height="44"
       />
       <span>
         <strong>HIMTI BINUS</strong>
