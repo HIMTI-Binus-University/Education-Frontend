@@ -142,11 +142,11 @@
   .site-shell.is-home { height: 100dvh; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
   .is-home #main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   .is-home .home-page-transition { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-  .is-home .home-launcher { flex: 1 1 auto; min-height: 0; padding: clamp(112px, 15svh, 150px) 24px clamp(16px, 3svh, 32px); }
+  .is-home .home-launcher { flex: 1 1 auto; min-height: 0; padding: clamp(124px, 17svh, 168px) 24px clamp(24px, 4svh, 48px); }
   .is-home .launcher-content { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-  .is-home .launcher-heading h1 { font-size: clamp(32px, min(4.2vw, 6.4svh), 54px); }
+  .is-home .launcher-heading h1 { font-size: clamp(28px, min(3.2vw, 4.8svh), 44px); }
   .is-home .launcher-heading > p { margin-top: clamp(8px, 1.6svh, 16px); }
   .is-home .launcher-filters { margin-top: clamp(12px, 2.4svh, 24px); }
-  .is-home .watch-viewport { flex: 1 1 auto; height: auto; min-height: 300px; max-height: 540px; margin-top: clamp(12px, 2.6svh, 28px); }
+  .is-home .watch-viewport { flex: 1 1 auto; height: auto; min-height: 280px; max-height: 500px; margin-top: clamp(16px, 3svh, 32px); }
   .is-home .watch-viewport.is-search { flex: 0 1 auto; min-height: 0; max-height: none; }
 }

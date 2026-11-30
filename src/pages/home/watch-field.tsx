@@ -179,7 +179,7 @@ export default function WatchField({ items, sceneId, search, status, focusId }: 
   }, [x, y]);
   useLayoutEffect(() => { x.jump(0); y.jump(0); moved.current = false; }, [sceneId, x, y]);
 
-  const size = Math.min(160, Math.max(112, Math.min((bounds.width - 64) / 2.5, (availableHeight - 60) / (1.2 + Math.sqrt(3)))));
+  const size = Math.min(136, Math.max(108, Math.min((bounds.width - 64) / 2.5, (availableHeight - 60) / (1.2 + Math.sqrt(3)))));
   const roots = items.filter((item) => !item.parentId);
   const rootCount = roots.length;
   const selectedIndex = roots.findIndex(item => item.selected);
