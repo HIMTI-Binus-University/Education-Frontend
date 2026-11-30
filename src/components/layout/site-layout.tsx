@@ -50,8 +50,10 @@ export default function SiteLayout() {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
+  const isHome = location.pathname === "/";
+
   return (
-    <div className={`site-shell${location.pathname === "/" ? " is-home" : ""}`}>
+    <div className={`site-shell${isHome ? " is-home" : ""}`}>
       <AppOpening />
       <a className="skip-link" href="#main">
         Skip to content
@@ -93,23 +95,25 @@ export default function SiteLayout() {
       <main id="main" tabIndex={-1}>
         <div
           key={location.pathname}
-          className={`page-transition${location.pathname === "/" ? " home-page-transition" : ""}`}
+          className={`page-transition${isHome ? " home-page-transition" : ""}`}
         >
           <Outlet />
         </div>
       </main>
-      <footer className="site-footer">
-        <div className="footer-inner">
-          <Brand />
-          <nav aria-label="Footer navigation">
-            {links.map((link) => (
-              <Link key={link.to} to={link.to}>
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      </footer>
+      {!isHome && (
+        <footer className="site-footer">
+          <div className="footer-inner">
+            <Brand />
+            <nav aria-label="Footer navigation">
+              {links.map((link) => (
+                <Link key={link.to} to={link.to}>
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }

@@ -508,6 +508,25 @@ describe("public Education Site", () => {
     ).toBeInTheDocument();
   });
 
+  it("renders no footer on Home and keeps it on other pages", () => {
+    mount("/");
+    expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument();
+    expect(document.querySelector(".site-shell")).toHaveClass("is-home");
+  });
+
+  it.each(["/courses", "/study-clubs", "/videos"])(
+    "renders the footer on %s",
+    (path) => {
+      mount(path);
+      expect(
+        within(screen.getByRole("contentinfo")).getByRole("navigation", {
+          name: "Footer navigation",
+        }),
+      ).toBeInTheDocument();
+      expect(document.querySelector(".site-shell")).not.toHaveClass("is-home");
+    },
+  );
+
   it("opens and closes mobile navigation with Escape", async () => {
     const user = userEvent.setup();
     mount();
