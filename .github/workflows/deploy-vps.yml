@@ -83,13 +83,14 @@ jobs:
             echo "image_tag=prod" >> "$GITHUB_OUTPUT"
             echo "service=education-frontend-prod" >> "$GITHUB_OUTPUT"
             echo "profile=prod" >> "$GITHUB_OUTPUT"
+            echo "public_api_base_url=https://api.himtibinus.or.id/api/public" >> "$GITHUB_OUTPUT"
           else
             echo "target=development" >> "$GITHUB_OUTPUT"
             echo "image_tag=dev" >> "$GITHUB_OUTPUT"
             echo "service=education-frontend-dev" >> "$GITHUB_OUTPUT"
             echo "profile=dev" >> "$GITHUB_OUTPUT"
+            echo "public_api_base_url=https://dev-api.himtibinus.or.id/api/public" >> "$GITHUB_OUTPUT"
           fi
-          echo "public_api_base_url=/api/public" >> "$GITHUB_OUTPUT"
 
       - name: Show deployment target
         run: |

@@ -63,23 +63,19 @@ services:
     restart: unless-stopped
 ```
 
-For the proposed Education hostnames, point DNS at the VPS and add the matching Caddy site blocks. Caddy forwards the two public endpoints without stripping their path; other requests go to the static site:
+For the Education hostnames, point DNS at the VPS and add the matching Caddy site blocks. The workflow builds the frontend to call the matching API hostname directly (`dev-api.himtibinus.or.id` or `api.himtibinus.or.id`). Deploy the backend's public Education routes and CORS configuration before deploying the frontend:
 
 ```caddyfile
 dev-education.himtibinus.or.id {
-    @education_api path /api/public/catalog /api/public/summaries/*
-    reverse_proxy @education_api internal-backend-dev:8000
     reverse_proxy education-frontend-dev:80
 }
 
 education.himtibinus.or.id {
-    @education_api path /api/public/catalog /api/public/summaries/*
-    reverse_proxy @education_api internal-backend-prod:8000
     reverse_proxy education-frontend-prod:80
 }
 ```
 
-After deployment, verify `/healthz`, `/api/public/catalog`, and a published summary on each hostname. For a different static host, `VITE_PUBLIC_API_BASE_URL` can be overridden at build time. Keep API routes out of the SPA fallback so an API request never receives `index.html`.
+After deployment, verify `/healthz` on the Education hostname and `/api/public/catalog` and a published summary on the API hostname. Send the Education hostname as the `Origin` header to verify CORS. For a different static host, `VITE_PUBLIC_API_BASE_URL` can be overridden at build time. Keep API routes out of the SPA fallback so an API request never receives `index.html`.
 
 No authentication, management UI, backend, database schema, storage, or collaboration infrastructure is included. The backend is not supplied or deployed by this repository. **Go-live requires both endpoints and a real-backend smoke test**; without them the frontend correctly shows an API error. No public archive duration is assumed.
 
