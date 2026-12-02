@@ -1,0 +1,165 @@
+name: Deploy Education Frontend to VPS
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Deployment target
+        required: true
+        type: choice
+        options:
+          - development
+          - production
+        default: development
+
+env:
+  IMAGE_NAME: ghcr.io/himti-binus-university/himti-education-frontend
+
+jobs:
+  build-and-push:
+    name: Build and Push Docker Image
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    outputs:
+      service: ${{ steps.vars.outputs.service }}
+      profile: ${{ steps.vars.outputs.profile }}
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.22.2"
+          cache: npm
+
+      - name: Verify Toolchain
+        run: |
+          node --version
+          npm --version
+          test "$(npm --version)" = "10.9.7"
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Test Application
+        run: npm test
+
+      - name: Lint Application
+        run: npm run lint
+
+      - name: Resolve deployment target
+        id: vars
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          REQUESTED_TARGET: ${{ inputs.target }}
+        run: |
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            TARGET="$REQUESTED_TARGET"
+          elif [[ "$REF_NAME" == "main" ]]; then
+            TARGET="production"
+          else
+            TARGET="development"
+          fi
+
+          if [[ "$TARGET" == "production" && "$REF_NAME" != "main" ]]; then
+            echo "Production deployment is only allowed from main branch."
+            exit 1
+          fi
+
+          if [[ "$TARGET" == "production" ]]; then
+            echo "target=production" >> "$GITHUB_OUTPUT"
+            echo "image_tag=prod" >> "$GITHUB_OUTPUT"
+            echo "service=education-frontend-prod" >> "$GITHUB_OUTPUT"
+            echo "profile=prod" >> "$GITHUB_OUTPUT"
+          else
+            echo "target=development" >> "$GITHUB_OUTPUT"
+            echo "image_tag=dev" >> "$GITHUB_OUTPUT"
+            echo "service=education-frontend-dev" >> "$GITHUB_OUTPUT"
+            echo "profile=dev" >> "$GITHUB_OUTPUT"
+          fi
+          echo "public_api_base_url=/api/public" >> "$GITHUB_OUTPUT"
+
+      - name: Show deployment target
+        run: |
+          echo "Target: ${{ steps.vars.outputs.target }}"
+          echo "Image:  ${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.image_tag }}"
+          echo "Service: ${{ steps.vars.outputs.service }}"
+          echo "API: ${{ steps.vars.outputs.public_api_base_url }}"
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set Docker tags
+        id: tags
+        shell: bash
+        run: |
+          SHORT_SHA="${GITHUB_SHA:0:7}"
+
+          {
+            echo "tags<<EOF"
+            echo "${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.image_tag }}"
+            echo "${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.image_tag }}-${SHORT_SHA}"
+
+            if [[ "${{ steps.vars.outputs.target }}" == "production" ]]; then
+              echo "${{ env.IMAGE_NAME }}:latest"
+            fi
+
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build and Push Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.tags.outputs.tags }}
+          build-args: |
+            VITE_PUBLIC_API_BASE_URL=${{ steps.vars.outputs.public_api_base_url }}
+
+  deploy:
+    name: Deploy on VPS
+    runs-on: ubuntu-latest
+    needs: build-and-push
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+          DEPLOY_PROFILE: ${{ needs.build-and-push.outputs.profile }}
+          DEPLOY_SERVICE: ${{ needs.build-and-push.outputs.service }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: 22
+          envs: GHCR_USERNAME,GHCR_TOKEN,DEPLOY_PROFILE,DEPLOY_SERVICE
+          script: |
+            set -e
+
+            printf '%s\n' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin
+
+            cd /opt/himti-platform
+
+            docker compose --profile "$DEPLOY_PROFILE" pull "$DEPLOY_SERVICE"
+            docker compose --profile "$DEPLOY_PROFILE" up -d "$DEPLOY_SERVICE"
+
+            docker compose restart caddy
+            docker image prune -f
