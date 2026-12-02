@@ -25,6 +25,11 @@
   --surface: #fff;
   --pale: #eaf3ff;
   --radius: 16px;
+  /* Shared frame for navbar, page content and footer. */
+  --site-width: 1160px;
+  --site-gutter: 40px;
+  --site-inline-pad: 20px;
+  --site-frame: min(var(--site-width), calc(100% - 2 * var(--site-gutter)));
   scrollbar-color: #a7bedc #f7faff;
   scrollbar-width: thin;
 }
@@ -120,13 +125,13 @@ svg {
 .site-header {
   position: sticky;
   z-index: 5;
-  max-width: 1080px;
-  min-height: 78px;
+  width: var(--site-frame);
+  min-height: 70px;
   margin: 0 auto;
   top: 24px;
   display: flex;
   align-items: center;
-  padding: 16px 30px;
+  padding: 12px var(--site-inline-pad);
   border-radius: var(--radius);
   background: #fff;
   box-shadow:
@@ -145,23 +150,26 @@ svg {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   flex-shrink: 0;
 }
 .brand img {
-  width: 42px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
 }
 .brand > span {
   display: grid;
-  gap: 2px;
-  font-size: 13px;
+  gap: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
 }
 .brand strong {
   color: #081e48;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
+  line-height: 20px;
 }
 .brand > span > span {
   color: var(--muted);
@@ -178,9 +186,9 @@ svg {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 0 19px;
-  border-radius: 10px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
   color: var(--primary);
   font-size: 14px;
   font-weight: 600;
@@ -289,7 +297,7 @@ input::placeholder {
 }
 .home-content,
 .page-content {
-  width: min(1160px, calc(100% - 80px));
+  width: var(--site-frame);
   margin: 0 auto;
 }
 .home-content {
@@ -553,12 +561,13 @@ input::placeholder {
 .site-footer {
   margin-top: 0;
   border-top: 1px solid var(--line);
-  padding: 34px 40px 20px;
+  padding: 34px 0 20px;
   background: #ffffff87;
 }
 .footer-inner {
-  max-width: 1140px;
+  width: var(--site-frame);
   margin: auto;
+  padding-inline: var(--site-inline-pad);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1527,10 +1536,6 @@ input::placeholder {
   }
 }
 @media (max-width: 1150px) {
-  .site-header {
-    margin-left: 40px;
-    margin-right: 40px;
-  }
   .home-course-grid {
     gap: 13px;
   }
@@ -1565,8 +1570,8 @@ input::placeholder {
   }
 }
 @media (max-width: 900px) {
-  .site-header {
-    padding: 14px 24px;
+  :root {
+    --site-inline-pad: 20px;
   }
   .main-nav {
     padding-left: 20px;
@@ -1636,25 +1641,28 @@ input::placeholder {
   }
 }
 @media (max-width: 640px) {
+  :root {
+    --site-gutter: 20px;
+    --site-inline-pad: 16px;
+  }
   .site-header {
-    top: 20px;
-    margin: 0 20px;
-    min-height: 72px;
-    padding: 12px 18px;
+    top: 16px;
+    min-height: 68px;
+    padding-block: 12px;
     border-radius: 13px;
   }
   .brand {
     gap: 10px;
   }
   .brand img {
-    width: 34px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
   }
   .brand strong {
-    font-size: 12px;
+    font-size: 14px;
   }
   .brand > span {
-    font-size: 11px;
+    font-size: 12px;
   }
   .menu-toggle {
     display: inline-flex;
@@ -1713,10 +1721,6 @@ input::placeholder {
   .hero-search button {
     width: 44px;
     height: 44px;
-  }
-  .home-content,
-  .page-content {
-    width: calc(100% - 40px);
   }
   .section-heading {
     align-items: flex-start;
@@ -1840,7 +1844,7 @@ input::placeholder {
     font-size: 16px;
   }
   .site-footer {
-    padding: 28px 20px 20px;
+    padding: 28px 0 20px;
   }
   .footer-inner {
     align-items: flex-start;
@@ -2108,7 +2112,7 @@ input::placeholder {
   to { opacity: 1; }
 }
 .is-home #main {
-  margin-top: -78px;
+  margin-top: -70px;
 }
 .is-home .hero {
   overflow: clip;
@@ -2295,7 +2299,7 @@ input::placeholder {
 }
 @media (max-width: 640px) {
   .is-home #main {
-    margin-top: -72px;
+    margin-top: -68px;
   }
   .is-home .hero {
     padding-inline: 20px;

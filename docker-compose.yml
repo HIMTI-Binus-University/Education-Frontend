@@ -1,0 +1,13 @@
+services:
+  frontend:
+    build: .
+    environment:
+      PUBLIC_API_PROXY_TARGET: http://host.docker.internal:8000
+    ports:
+      - "3003:3003"
+    volumes:
+      - .:/app
+      - frontend-node-modules:/app/node_modules
+
+volumes:
+  frontend-node-modules:
