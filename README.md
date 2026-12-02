@@ -45,7 +45,41 @@ The implemented frontend contract is [API-CONTRACT.md](API-CONTRACT.md):
 - API transport has cancellation, a 15-second timeout, bounded retries and runtime response validation. The backend must still enforce publication/retention rules and validate content before publishing.
 - Frontend cache becomes stale after 60 seconds and refreshes on mount/window focus. No realtime polling is claimed.
 
-Build with `npm run build` and deploy `dist/` to a static HTTPS host. Set the API prefix **at build time**. Configure SPA fallbacks for frontend routes, excluding `/api/*`; never return `index.html` for an API request. Revalidate HTML, cache hashed assets immutably, and configure CORS/security headers/CSP for the actual infrastructure. See the deployment checklist in the contract.
+The [VPS workflow](.github/workflows/deploy-vps.yml) runs `npm ci`, tests, and lint on Node 22.22.2/npm 10.9.7, then builds and pushes the Nginx image to GHCR. Pushes to `dev` deploy development; pushes to `main` deploy production. Manual production runs must use `main`.
+
+Before the first deployment, give this repository access to the shared `VPS_HOST`, `VPS_USERNAME`, `VPS_SSH_KEY`, `GHCR_USERNAME`, and `GHCR_TOKEN` Actions secrets. On the VPS, merge these services into the existing Compose file under `/opt/himti-platform`, using its existing `web` network:
+
+```yaml
+services:
+  education-frontend-dev:
+    image: ghcr.io/himti-binus-university/himti-education-frontend:dev
+    profiles: [dev]
+    networks: [web]
+    restart: unless-stopped
+  education-frontend-prod:
+    image: ghcr.io/himti-binus-university/himti-education-frontend:prod
+    profiles: [prod]
+    networks: [web]
+    restart: unless-stopped
+```
+
+For the proposed Education hostnames, point DNS at the VPS and add the matching Caddy site blocks. Caddy forwards the two public endpoints without stripping their path; other requests go to the static site:
+
+```caddyfile
+dev-education.himtibinus.or.id {
+    @education_api path /api/public/catalog /api/public/summaries/*
+    reverse_proxy @education_api internal-backend-dev:8000
+    reverse_proxy education-frontend-dev:80
+}
+
+education.himtibinus.or.id {
+    @education_api path /api/public/catalog /api/public/summaries/*
+    reverse_proxy @education_api internal-backend-prod:8000
+    reverse_proxy education-frontend-prod:80
+}
+```
+
+After deployment, verify `/healthz`, `/api/public/catalog`, and a published summary on each hostname. For a different static host, `VITE_PUBLIC_API_BASE_URL` can be overridden at build time. Keep API routes out of the SPA fallback so an API request never receives `index.html`.
 
 No authentication, management UI, backend, database schema, storage, or collaboration infrastructure is included. The backend is not supplied or deployed by this repository. **Go-live requires both endpoints and a real-backend smoke test**; without them the frontend correctly shows an API error. No public archive duration is assumed.
 
