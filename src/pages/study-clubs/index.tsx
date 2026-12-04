@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   ChevronLeft,
@@ -244,12 +244,20 @@ export default function SchedulePage() {
 
 export function EventPage() {
   const { eventId } = useParams();
+  const [now, setNow] = useState(Date.now);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   return (
     <DataBoundary>
       {(data) => {
         const event = data.events.find((item) => item.id === eventId);
         if (!event) return <NotFound subject="Event" />;
         const course = data.courses.find((item) => item.id === event.courseId);
+        const hasEnded = Date.parse(event.endsAt) <= now;
         return (
           <div className="page-content event-page">
             <Breadcrumb
@@ -277,11 +285,15 @@ export function EventPage() {
               <section className="panel event-description">
                 <h2>About this session</h2>
                 <p>{event.description}</p>
-                <h3>Before you join</h3>
-                <p>
-                  Revisit the course summaries and bring the questions you would
-                  like to discuss.
-                </p>
+                {!hasEnded && (
+                  <>
+                    <h3>Before you join</h3>
+                    <p>
+                      Revisit the course summaries and bring the questions you
+                      would like to discuss.
+                    </p>
+                  </>
+                )}
                 <Link
                   className="button secondary"
                   to={`/courses/${event.courseId}`}
@@ -317,26 +329,32 @@ export function EventPage() {
                     </div>
                   )}
                 </dl>
-                <div className="event-actions">
-                  {event.registrationUrl ? (
-                    <ExternalAction url={event.registrationUrl}>
-                      Register
-                    </ExternalAction>
-                  ) : (
-                    <p className="helper-copy">
-                      Registration link isn’t available yet.
-                    </p>
-                  )}
-                  {event.meetingUrl ? (
-                    <ExternalAction url={event.meetingUrl}>
-                      Join meeting
-                    </ExternalAction>
-                  ) : (
-                    <p className="helper-copy">
-                      Meeting link isn’t available yet.
-                    </p>
-                  )}
-                </div>
+                {hasEnded ? (
+                  <p className="helper-copy">
+                    This {event.type} session has ended.
+                  </p>
+                ) : (
+                  <div className="event-actions">
+                    {event.registrationUrl ? (
+                      <ExternalAction url={event.registrationUrl}>
+                        Register
+                      </ExternalAction>
+                    ) : (
+                      <p className="helper-copy">
+                        Registration link isn’t available yet.
+                      </p>
+                    )}
+                    {event.meetingUrl ? (
+                      <ExternalAction url={event.meetingUrl}>
+                        Join meeting
+                      </ExternalAction>
+                    ) : (
+                      <p className="helper-copy">
+                        Meeting link isn’t available yet.
+                      </p>
+                    )}
+                  </div>
+                )}
                 {youtubeEmbedUrl(event.recordingUrl) && (
                   <Link
                     to={`/videos?event=${event.id}`}

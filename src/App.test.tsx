@@ -12,6 +12,8 @@ import {
 import { findSummaries, youtubeEmbedUrl, safeExternalUrl } from "./data/education";
 import { educationKey, summaryKey } from "./api/education/queries";
 
+const hourMs = 60 * 60 * 1000;
+
 function mount(
   path = "/",
   data: {
@@ -549,12 +551,15 @@ describe("public Education Site", () => {
   });
 
   it("shows only supplied external actions and informational quota", async () => {
+    const now = Date.now();
     mount("/study-clubs/algorithm-study-club", {
       courses,
       summaries,
       events: [
         {
           ...events[0],
+          startsAt: new Date(now + hourMs).toISOString(),
+          endsAt: new Date(now + 2 * hourMs).toISOString(),
           quota: 50,
           registrationUrl: "https://example.org/register",
           meetingUrl: "https://example.org/meeting",
@@ -574,10 +579,18 @@ describe("public Education Site", () => {
   });
 
   it("shows the meeting link and a separate message for missing registration", async () => {
+    const now = Date.now();
     mount("/study-clubs/algorithm-study-club", {
       courses,
       summaries,
-      events: [{ ...events[0], meetingUrl: "https://zoom.us/j/123456789" }],
+      events: [
+        {
+          ...events[0],
+          startsAt: new Date(now - hourMs).toISOString(),
+          endsAt: new Date(now + hourMs).toISOString(),
+          meetingUrl: "https://zoom.us/j/123456789",
+        },
+      ],
     });
     expect(
       await screen.findByRole("link", { name: /Join meeting/ }),
@@ -589,6 +602,37 @@ describe("public Education Site", () => {
       screen.queryByText("Meeting link isn’t available yet."),
     ).not.toBeInTheDocument();
   });
+
+  it.each(["Study Club", "Responsi"] as const)(
+    "shows when a %s session has ended and keeps its recording available",
+    async (type) => {
+      const now = Date.now();
+      mount("/study-clubs/algorithm-study-club", {
+        courses,
+        summaries,
+        events: [
+          {
+            ...events[0],
+            type,
+            startsAt: new Date(now - 2 * hourMs).toISOString(),
+            endsAt: new Date(now - hourMs).toISOString(),
+            registrationUrl: "https://example.org/register",
+            meetingUrl: "https://zoom.us/j/123456789",
+            recordingUrl: "https://youtu.be/dQw4w9WgXcQ",
+          },
+        ],
+      });
+      expect(
+        await screen.findByText(`This ${type} session has ended.`),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: /Register|Join meeting/ }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("link", { name: "Watch recording" }),
+      ).toBeInTheDocument();
+    },
+  );
 
   it("keeps unpublished course resources empty instead of borrowing another course's data", async () => {
     mount("/courses/networks");
