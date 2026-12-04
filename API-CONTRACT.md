@@ -105,8 +105,8 @@ Urutan `contributors` adalah urutan kredit yang disetujui. `[]` berarti belum ad
 | `endsAt` | ISO 8601 string | Wajib timezone dan lebih besar dari startsAt |
 | `location` | string | Lokasi/informasi daring publik; boleh kosong |
 | `description` | string | Plain text, boleh kosong |
-| `meetingUrl` | HTTPS URL, opsional | Hanya jika boleh dipublikasikan |
-| `registrationUrl` | HTTPS URL, opsional | Hanya jika registrasi tersedia |
+| `meetingUrl` | HTTPS URL, opsional | Tautan meeting yang valid pada sesi publik |
+| `registrationUrl` | HTTPS URL, opsional | Tautan registrasi yang valid pada sesi publik |
 | `recordingUrl` | HTTPS URL, opsional | YouTube publik yang valid |
 | `quota` | integer ≥ 0, opsional | Informasional, bukan sistem booking frontend |
 

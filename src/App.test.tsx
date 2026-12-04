@@ -565,12 +565,29 @@ describe("public Education Site", () => {
       await screen.findByText("50 participants (informational)"),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /Open registration/ }),
+      screen.getByRole("link", { name: /Register/ }),
     ).toHaveAttribute("href", "https://example.org/register");
-    expect(screen.getByRole("link", { name: /Open meeting/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Join meeting/ })).toHaveAttribute(
       "rel",
       "noopener noreferrer",
     );
+  });
+
+  it("shows the meeting link and a separate message for missing registration", async () => {
+    mount("/study-clubs/algorithm-study-club", {
+      courses,
+      summaries,
+      events: [{ ...events[0], meetingUrl: "https://zoom.us/j/123456789" }],
+    });
+    expect(
+      await screen.findByRole("link", { name: /Join meeting/ }),
+    ).toHaveAttribute("href", "https://zoom.us/j/123456789");
+    expect(
+      screen.getByText("Registration link isn’t available yet."),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Meeting link isn’t available yet."),
+    ).not.toBeInTheDocument();
   });
 
   it("keeps unpublished course resources empty instead of borrowing another course's data", async () => {

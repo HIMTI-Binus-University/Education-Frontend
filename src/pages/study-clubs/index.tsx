@@ -318,18 +318,25 @@ export function EventPage() {
                   )}
                 </dl>
                 <div className="event-actions">
-                  <ExternalAction url={event.registrationUrl}>
-                    Open registration
-                  </ExternalAction>
-                  <ExternalAction url={event.meetingUrl}>
-                    Open meeting
-                  </ExternalAction>
+                  {event.registrationUrl ? (
+                    <ExternalAction url={event.registrationUrl}>
+                      Register
+                    </ExternalAction>
+                  ) : (
+                    <p className="helper-copy">
+                      Registration link isn’t available yet.
+                    </p>
+                  )}
+                  {event.meetingUrl ? (
+                    <ExternalAction url={event.meetingUrl}>
+                      Join meeting
+                    </ExternalAction>
+                  ) : (
+                    <p className="helper-copy">
+                      Meeting link isn’t available yet.
+                    </p>
+                  )}
                 </div>
-                {!event.meetingUrl && !event.registrationUrl && (
-                  <p className="helper-copy">
-                    Meeting and registration links are not available yet.
-                  </p>
-                )}
                 {youtubeEmbedUrl(event.recordingUrl) && (
                   <Link
                     to={`/videos?event=${event.id}`}
