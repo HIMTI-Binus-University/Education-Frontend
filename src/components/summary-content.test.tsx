@@ -20,6 +20,10 @@ describe("Tiptap public reader", () => {
     expect(document.querySelector("strong")).toHaveTextContent(
       "Overlapping subproblems:",
     );
+    expect(screen.getByRole("link", { name: "C++ reference" })).toHaveAttribute(
+      "target",
+      "_blank",
+    );
     expect(document.querySelector(".katex")).not.toBeNull();
     expect(document.querySelector("code .hljs-keyword")).not.toBeNull();
     expect(screen.getByRole("link", { name: "C++ reference" })).toHaveAttribute(
@@ -79,6 +83,7 @@ describe("Tiptap public reader", () => {
                 attrs: {
                   src: "https://example.org/fixture.png",
                   alt: "Public image fixture",
+                  width: "45%",
                 },
               },
             ],
@@ -89,6 +94,9 @@ describe("Tiptap public reader", () => {
     const document = await screen.findByRole("document", {
       name: "URL safety fixture summary",
     });
+    expect(
+      screen.getByRole("img", { name: "Public image fixture" }),
+    ).toHaveStyle({ width: "45%" });
     expect(document.querySelector('[href^="javascript:"]')).toBeNull();
     expect(document.querySelector('[src^="javascript:"]')).toBeNull();
     expect(

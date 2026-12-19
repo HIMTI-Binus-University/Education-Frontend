@@ -37,6 +37,32 @@ function mount(
 }
 
 describe("public Education Site", () => {
+  it("groups UTC starts by WIB and expands a busy day without losing sessions", async () => {
+    const user = userEvent.setup();
+    const busy = Array.from({ length: 5 }, (_, i) => ({
+      ...events[0], id: "busy-" + i, title: "Workshop " + i,
+      startsAt: "2026-10-31T17:00:00Z", endsAt: "2026-10-31T18:00:00Z",
+    }));
+    mount("/study-clubs?month=2026-11", { courses, summaries, events: [...busy, ...events] });
+    const day = screen.getByRole("button", { name: "1 November 2026, 5 sessions" });
+    expect(within(day).getAllByText(/Workshop/)).toHaveLength(3);
+    await user.click(within(day).getByText("+2 more"));
+    expect(screen.getAllByRole("link", { name: /Workshop/ })).toHaveLength(5);
+    expect(screen.queryByRole("link", { name: /Algorithm Study Club/ })).toBeNull();
+  });
+
+  it("replaces session URLs with site chips and preserves punctuation", () => {
+    mount("/study-clubs/algorithm-study-club", {
+      courses, summaries, events: [{
+        ...events[0], description: "Slides: https://drive.google.com/file/d/demo and himti.or.id/study.",
+      }],
+    });
+    const chip = screen.getByRole("link", { name: "HIMTI" });
+    expect(chip).toHaveAttribute("href", "https://himti.or.id/study");
+    expect(chip.parentElement).toHaveTextContent("Slides: Google Drive and HIMTI.");
+    expect(screen.getByRole("link", { name: "Google Drive" })).toHaveAttribute("target", "_blank");
+  });
+
   it("recommends courses on empty search focus, reopens after Escape, and supports keyboard selection", async () => {
     const user = userEvent.setup();
     mount();
