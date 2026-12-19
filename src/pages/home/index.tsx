@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { LayoutGroup, MotionConfig, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, BookOpen, Search, Users } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BookOpen, Megaphone, Search, Users } from "lucide-react";
 import HomeSearch from "../../components/home-search";
 import { CourseIcon } from "../../components/resources";
 import { useEducationData } from "../../api/education/queries";
+import { resolveCourseBadge, safeExternalUrl } from "../../data/education";
 import WatchField, { type WatchItem } from "./watch-field";
 import { watchTransition } from "./watch-motion";
 import "./launcher.css";
@@ -26,9 +27,16 @@ export default function HomePage() {
     id: "back", label: "Back", tone: 0,
     content: <><ArrowLeft aria-hidden="true" /><span>Back</span></>, onClick: back,
   };
-  const courseContent = (course: NonNullable<typeof selectedCourse>) => (
-    <><CourseIcon course={course} /><span className="watch-course-name">{course.name}</span></>
-  );
+  const courseContent = (course: NonNullable<typeof selectedCourse>) => {
+    const badge = query.data ? resolveCourseBadge(course.id, query.data) : null;
+    return (
+      <>
+        <CourseIcon course={course} />
+        <span className="watch-course-name">{course.name}</span>
+        {badge && <small className="watch-course-badge">{badge}</small>}
+      </>
+    );
+  };
   const items: WatchItem[] = mode === "home" ? [
     {
       id: "search", label: "Search", tone: 0,
@@ -59,11 +67,29 @@ export default function HomePage() {
     ) : null
   );
 
+  const announcement = query.data?.announcement;
+  const announcementHref = announcement ? safeExternalUrl(announcement.link) : null;
+
   return (
     <MotionConfig reducedMotion="user">
       <LayoutGroup id="home-watch">
         <section className="home-launcher" aria-label="Learning home">
           <div className="launcher-content">
+            {mode === "home" && announcement && announcementHref && (
+              <div className="launcher-announcement-wrap">
+                <a
+                  className="launcher-announcement"
+                  href={announcementHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Megaphone size={15} aria-hidden="true" />
+                  <span>{announcement.text}</span>
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </div>
+            )}
             <motion.div key={mode} className="launcher-heading" initial={{ opacity: reduced ? 1 : 0, y: reduced ? 0 : 6 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? { duration: 0 } : watchTransition}>
               <h1>{mode === "home" ? <>Your learning,{" "}<br /><span>all in <span className="launcher-handwritten">one place.</span></span></> : <>What are you{" "}<br /><span>learning today?</span></>}</h1>
               <p>{mode === "home" ? "Choose your course, then find materials or a Study Club." : "Search courses and materials across all semesters."}</p>

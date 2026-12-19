@@ -2,40 +2,99 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  Binary,
   BookOpen,
-  Box,
+  Bot,
+  Braces,
+  Brain,
+  Calculator,
   CalendarDays,
+  ChartBar,
+  ChartLine,
   ChevronRight,
+  CircuitBoard,
+  Cloud,
+  Code,
   CodeXml,
+  Cpu,
   Database,
   FileText,
+  GitBranch,
+  Globe,
+  GraduationCap,
+  Laptop,
+  Library,
+  Lock,
+  Monitor,
   Network,
+  Palette,
+  PenTool,
   Play,
+  Server,
+  Shield,
   Sigma,
+  Smartphone,
   Terminal,
   Video,
+  Workflow,
   type LucideIcon,
 } from "lucide-react";
 import {
   safeExternalUrl,
   youtubeEmbedUrl,
   resolveCourseIcon,
+  type CourseBadge,
   type CourseIconName,
   type Course,
+  type CourseVideo,
   type SummaryMetadata,
   type AcademicEvent,
 } from "../data/education";
 import { eventDay, eventMonth, eventTime } from "../utils/date";
 
 const courseIcons: Record<CourseIconName, LucideIcon> = {
-  code: CodeXml,
-  database: Database,
-  math: Sigma,
-  box: Box,
-  network: Network,
-  terminal: Terminal,
-  book: BookOpen,
+  BookOpen,
+  GraduationCap,
+  Library,
+  Code,
+  CodeXml,
+  Terminal,
+  Braces,
+  Binary,
+  Database,
+  Server,
+  Network,
+  Cloud,
+  Cpu,
+  CircuitBoard,
+  Monitor,
+  Laptop,
+  Smartphone,
+  Globe,
+  Shield,
+  Lock,
+  Brain,
+  Bot,
+  Calculator,
+  Sigma,
+  ChartBar,
+  ChartLine,
+  GitBranch,
+  Workflow,
+  Palette,
+  PenTool,
 };
+
+export function CourseBadgePill({ badge }: { badge?: CourseBadge | null }) {
+  if (!badge) return null;
+  const tone =
+    badge === "Lecturer video"
+      ? "lecturer"
+      : badge === "Study club"
+        ? "study-club"
+        : "notes";
+  return <span className={`course-badge is-${tone}`}>{badge}</span>;
+}
 
 export function CourseIcon({ course }: { course: Course }) {
   return <IconTile icon={courseIcons[resolveCourseIcon(course)]} />;
@@ -92,9 +151,11 @@ export function SectionHeading({
 export function CourseCard({
   course,
   detailed = false,
+  badge,
 }: {
   course: Course;
   detailed?: boolean;
+  badge?: CourseBadge | null;
 }) {
   return (
     <Link
@@ -107,10 +168,13 @@ export function CourseCard({
         {detailed && (
           <>
             <p>{course.description}</p>
-            <span className="course-semester">
-              Semester {course.semester} ·{" "}
-              {course.semester % 2 ? "Odd" : "Even"}
-            </span>
+            <div className="course-card-meta">
+              <span className="course-semester">
+                Semester {course.semester} ·{" "}
+                {course.semester % 2 ? "Odd" : "Even"}
+              </span>
+              <CourseBadgePill badge={badge} />
+            </div>
           </>
         )}
       </div>
@@ -232,14 +296,16 @@ export function EmptyState({
 export function RecordingList({
   events,
   courses,
+  videos = [],
 }: {
   events: AcademicEvent[];
   courses: Course[];
+  videos?: CourseVideo[];
 }) {
   const recordings = events.filter((event) =>
     youtubeEmbedUrl(event.recordingUrl),
   );
-  if (!recordings.length)
+  if (!recordings.length && !videos.length)
     return (
       <EmptyState icon={Video} title="Recordings are on their way">
         Published Study Club and Responsi recordings will appear here when available.
@@ -247,10 +313,29 @@ export function RecordingList({
     );
   return (
     <div className="panel resource-list">
+      {videos.map((video) => (
+        <Link
+          to={`/videos?video=${video.id}`}
+          key={`video-${video.id}`}
+          className="resource-row"
+        >
+          <span className="video-tile">
+            <Play size={23} aria-hidden="true" />
+          </span>
+          <div className="row-copy">
+            <h3>{video.title}</h3>
+            <p>
+              {courses.find((course) => course.id === video.courseId)?.name}
+              {video.tutor?.trim() ? ` · Tutor: ${video.tutor.trim()}` : " · Video"}
+            </p>
+          </div>
+          <ChevronRight size={18} aria-hidden="true" />
+        </Link>
+      ))}
       {recordings.map((event) => (
         <Link
           to={`/videos?event=${event.id}`}
-          key={event.id}
+          key={`event-${event.id}`}
           className="resource-row"
         >
           <span className="video-tile">
@@ -261,6 +346,7 @@ export function RecordingList({
             <p>
               {courses.find((course) => course.id === event.courseId)?.name} ·{" "}
               {event.type}
+              {event.lecturer?.trim() ? ` · Lecturer: ${event.lecturer.trim()}` : ""}
             </p>
           </div>
           <ChevronRight size={18} aria-hidden="true" />

@@ -1,33 +1,71 @@
 import { describe, expect, it } from "vitest";
-import { resolveCourseIcon } from "./education";
+import { courseIconNames, resolveCourseBadge, resolveCourseIcon } from "./education";
+import { events, summaries } from "../test/fixtures/education";
 
 describe("automatic course icons", () => {
   it.each([
-    ["Database Systems", "CS101", "database"],
-    ["BASIS DATA", "CS102", "database"],
-    ["Calculus", "CS103", "math"],
-    ["Aljabar Linear", "CS104", "math"],
-    ["Pemrograman Berorientasi Objek", "CS105", "code"],
-    ["Algorithm & Programming", "CS106", "code"],
-    ["Jaringan Komputer", "CS107", "network"],
-    ["Distributed Systems", "CS108", "network"],
-    ["Sistem Operasi", "CS109", "terminal"],
-    ["Computer Architecture", "CS110", "box"],
-    ["Web Programming", "DB", "code"],
-    ["Unknown course", "dbms", "database"],
-    ["Unknown course", "CALC", "math"],
-    ["Unknown course", "ALGO", "code"],
-    ["Unknown course", "OS", "terminal"],
-    ["Computer-Networks", "CS111", "network"],
-    ["Jaringan   Komputer", "CS112", "network"],
-    ["History", "HIST", "book"],
-    ["Personal Development", "PERSONAL", "book"],
+    ["Database Systems", "CS101", "Database"],
+    ["BASIS DATA", "CS102", "Database"],
+    ["Calculus", "CS103", "Sigma"],
+    ["Aljabar Linear", "CS104", "Sigma"],
+    ["Pemrograman Berorientasi Objek", "CS105", "CodeXml"],
+    ["Algorithm & Programming", "CS106", "CodeXml"],
+    ["Jaringan Komputer", "CS107", "Network"],
+    ["Distributed Systems", "CS108", "Network"],
+    ["Sistem Operasi", "CS109", "Terminal"],
+    ["Computer Architecture", "CS110", "Cpu"],
+    ["Web Programming", "DB", "CodeXml"],
+    ["Unknown course", "dbms", "Database"],
+    ["Unknown course", "CALC", "Sigma"],
+    ["Unknown course", "ALGO", "CodeXml"],
+    ["Unknown course", "OS", "Terminal"],
+    ["Computer-Networks", "CS111", "Network"],
+    ["Jaringan   Komputer", "CS112", "Network"],
+    ["History", "HIST", "BookOpen"],
+    ["Personal Development", "PERSONAL", "BookOpen"],
   ])("infers %s / %s as %s without an override", (name, code, icon) => {
     expect(resolveCourseIcon({ name, code })).toBe(icon);
   });
 
-  it("preserves backend overrides, including explicit book", () => {
-    expect(resolveCourseIcon({ name: "Database", code: "DB", icon: "network" })).toBe("network");
-    expect(resolveCourseIcon({ name: "Database", code: "DB", icon: "book" })).toBe("book");
+  it("supports all 30 curated Lucide icons and falls back to Auto on null or unknown", () => {
+    expect(courseIconNames).toHaveLength(30);
+    for (const icon of courseIconNames) {
+      expect(resolveCourseIcon({ name: "Database", code: "DB", icon })).toBe(icon);
+    }
+    expect(resolveCourseIcon({ name: "Database", code: "DB", icon: null })).toBe("Database");
+    expect(resolveCourseIcon({ name: "Database", code: "DB", icon: "unrecognized" })).toBe("Database");
+  });
+});
+
+describe("course content badges", () => {
+  it("resolves Lecturer video, Study club, Notes only, and null", () => {
+    expect(
+      resolveCourseBadge("algorithm", {
+        summaries,
+        events,
+        videos: [
+          {
+            id: "v1",
+            title: "DP Walkthrough",
+            courseId: "algorithm",
+            tutor: "Dr. Budi",
+            youtubeVideoId: "abcdefghijk",
+            youtubeUrl: "https://youtu.be/abcdefghijk",
+          },
+        ],
+      }),
+    ).toBe("Lecturer video");
+
+    expect(
+      resolveCourseBadge("database", {
+        summaries,
+        events: [{ ...events[1], lecturer: "Prof. Sari" }],
+        videos: [],
+      }),
+    ).toBe("Lecturer video");
+
+    expect(resolveCourseBadge("algorithm", { summaries, events, videos: [] })).toBe("Study club");
+    expect(resolveCourseBadge("calculus", { summaries, events, videos: [] })).toBe("Notes only");
+    expect(resolveCourseBadge("networks", { summaries, events, videos: [] })).toBeNull();
   });
 });

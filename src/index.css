@@ -841,6 +841,38 @@ input::placeholder {
   margin-top: 12px;
   line-height: 1.6;
 }
+.course-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.course-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.course-badge.is-lecturer {
+  background: #eaf3ff;
+  color: #0059d6;
+  border: 1px solid #bfd8fb;
+}
+.course-badge.is-study-club {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+.course-badge.is-notes {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
 .reader-meta.course-meta {
   margin-top: 16px;
 }

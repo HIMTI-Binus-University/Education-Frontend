@@ -8,19 +8,33 @@ const signal = () => new AbortController().signal;
 const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { "Content-Type": "application/json" } });
 
 describe("public education API", () => {
-  it("accepts courses without icons and validates optional overrides", () => {
+  it("accepts nullable/unknown icons and validates M1 fields", () => {
     const withoutIcon = { ...courses[0] };
     delete withoutIcon.icon;
-    const parse = (item: unknown) => parseCatalog({ courses: [item], summaries: [], events: [] }).courses[0];
+    const parse = (item: unknown) => parseCatalog({ courses: [item], summaries: [], events: [], videos: [], announcement: null }).courses[0];
     expect(parse(withoutIcon)).not.toHaveProperty("icon");
-    expect(parse({ ...withoutIcon, icon: "book" }).icon).toBe("book");
-    expect(parse({ ...withoutIcon, icon: "network" }).icon).toBe("network");
-    for (const icon of [null, "", "unrecognized", 0]) expect(() => parse({ ...withoutIcon, icon })).toThrow(PublicApiError);
+    expect(parse({ ...withoutIcon, icon: "BookOpen" }).icon).toBe("BookOpen");
+    expect(parse({ ...withoutIcon, icon: "Network" }).icon).toBe("Network");
+    expect(parse({ ...withoutIcon, icon: null }).icon).toBeNull();
+    expect(parse({ ...withoutIcon, icon: "unrecognized" }).icon).toBeNull();
+    expect(() => parse({ ...withoutIcon, icon: 0 })).toThrow(PublicApiError);
+
+    const full = parseCatalog({
+      courses: [courses[0]],
+      summaries: [],
+      events: [{ ...events[0], lecturer: "Dr. Budi" }],
+      videos: [{ id: "v1", title: "DP Intro", courseId: courses[0].id, tutor: "Kak Andi", youtubeVideoId: "abcdefghijk", youtubeUrl: "https://youtu.be/abcdefghijk" }],
+      announcement: { text: "Mid Exam Responsi is open!", link: "https://himti.or.id/responsi" },
+    });
+    expect(full.events[0].lecturer).toBe("Dr. Budi");
+    expect(full.videos).toHaveLength(1);
+    expect(full.videos[0].tutor).toBe("Kak Andi");
+    expect(full.announcement).toEqual({ text: "Mid Exam Responsi is open!", link: "https://himti.or.id/responsi" });
   });
   it("requests only public metadata and never falls back to fixtures", async () => {
-    const fetch = vi.fn().mockResolvedValue(json({ courses: [], summaries: [], events: [] }));
+    const fetch = vi.fn().mockResolvedValue(json({ courses: [], summaries: [], events: [], videos: [], announcement: null }));
     vi.stubGlobal("fetch", fetch);
-    expect(await fetchCatalog(signal())).toEqual({ courses: [], summaries: [], events: [] });
+    expect(await fetchCatalog(signal())).toEqual({ courses: [], summaries: [], events: [], videos: [], announcement: null });
     expect(fetch).toHaveBeenCalledWith("/api/public/catalog", expect.objectContaining({ credentials: "omit", headers: { Accept: "application/json" }, signal: expect.any(AbortSignal) }));
     fetch.mockResolvedValueOnce(json({}, 503));
     await expect(fetchCatalog(signal())).rejects.toMatchObject({ status: 503 });
@@ -31,9 +45,9 @@ describe("public education API", () => {
     expect(data.summaries[0]).not.toHaveProperty("content");
     expect(() => parseCatalog({ courses: [...courses, courses[0]], summaries, events })).toThrow(PublicApiError);
     expect(() => parseCatalog({ courses: [], summaries, events })).toThrow(PublicApiError);
-    expect(() => parseCatalog({ courses: [{ ...courses[0], icon: "unrecognized" }], summaries: [], events: [] })).toThrow(PublicApiError);
     expect(() => parseCatalog({ courses, summaries, events: [{ ...events[0], endsAt: events[0].startsAt }] })).toThrow(PublicApiError);
     expect(() => parseCatalog({ courses, summaries, events: [{ ...events[0], meetingUrl: "javascript:alert(1)" }] })).toThrow(PublicApiError);
+    expect(() => parseCatalog({ courses, summaries, events, announcement: { text: "Bad", link: "javascript:alert(1)" } })).toThrow(PublicApiError);
   });
 
   it("separates missing detail from HTTP/network/invalid-body failures", async () => {
