@@ -11,14 +11,12 @@ import "./launcher.css";
 
 export default function HomePage() {
   const [mode, setMode] = useState<"home" | "search">("home");
-  const [semester, setSemester] = useState("");
   const [courseId, setCourseId] = useState<string>();
   const [focusId, setFocusId] = useState<string>();
   const query = useEducationData();
   const reduced = useReducedMotion();
   const selectedCourse = query.data?.courses.find((course) => course.id === courseId);
-  const visibleCourses = query.data?.courses.filter((course) => !semester || String(course.semester) === semester) ?? [];
-  const semesters = [...new Set(query.data?.courses.map((course) => course.semester))].sort((a, b) => a - b);
+  const visibleCourses = query.data?.courses ?? [];
   const back = () => {
     setFocusId("search");
     setMode("home");
@@ -52,7 +50,7 @@ export default function HomePage() {
   ] : [backItem];
 
   if (mode === "home" && selectedCourse) {
-    const params = new URLSearchParams({ course: selectedCourse.id, semester: String(selectedCourse.semester) });
+    const params = new URLSearchParams({ course: selectedCourse.id });
     items.push(
       { id: "responsi", parentId: `course-${selectedCourse.id}`, label: "Materi Responsi", tone: 0, content: <><BookOpen aria-hidden="true" /><span>Responsi</span></>, to: `/responsi?${params}` },
       { id: "study-club", parentId: `course-${selectedCourse.id}`, label: "Study Club", tone: 0, content: <><Users aria-hidden="true" /><span>Study Club</span></>, to: `/study-clubs?type=Study+Club&${params}` },
@@ -63,7 +61,7 @@ export default function HomePage() {
     query.isPending ? "Loading academic resources…" : query.isError ? (
       <><span>Resources could not be loaded.</span><button className="button secondary" onClick={() => void query.refetch()}>Try again</button></>
     ) : mode === "home" && !visibleCourses.length ? (
-      <><h2>No courses available yet</h2><p>{semester ? "Choose another semester." : "Courses will appear when they are published."}</p></>
+      <><h2>No courses available yet</h2><p>Courses will appear when they are published.</p></>
     ) : null
   );
 
@@ -92,23 +90,16 @@ export default function HomePage() {
             )}
             <motion.div key={mode} className="launcher-heading" initial={{ opacity: reduced ? 1 : 0, y: reduced ? 0 : 6 }} animate={{ opacity: 1, y: 0 }} transition={reduced ? { duration: 0 } : watchTransition}>
               <h1>{mode === "home" ? <>Your learning,{" "}<br /><span>all in <span className="launcher-handwritten">one place.</span></span></> : <>What are you{" "}<br /><span>learning today?</span></>}</h1>
-              <p>{mode === "home" ? "Choose your course, then find materials or a Study Club." : "Search courses and materials across all semesters."}</p>
+              <p>{mode === "home" ? "Choose your course, then find materials or a Study Club." : "Search courses and materials."}</p>
             </motion.div>
             {mode === "home" && (
               <div className="launcher-filters">
-                <label className="select-field">
-                  <span className="sr-only">Filter Home courses by semester</span>
-                  <select value={semester} onChange={(event) => { setCourseId(undefined); setFocusId(undefined); setSemester(event.target.value); }}>
-                    <option value="">All semesters</option>
-                    {semesters.map((value) => <option key={value} value={value}>Semester {value}</option>)}
-                  </select>
-                </label>
                 {!query.isPending && !query.isError && <span role="status">{visibleCourses.length} {visibleCourses.length === 1 ? "course" : "courses"}</span>}
               </div>
             )}
             <WatchField
               items={items}
-              sceneId={mode === "home" ? `home-${semester}` : "search"}
+              sceneId={mode}
               focusId={focusId}
               status={status}
               search={mode === "search" ? (

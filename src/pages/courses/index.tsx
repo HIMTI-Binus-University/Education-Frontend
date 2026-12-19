@@ -1,7 +1,7 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, GraduationCap, Search } from "lucide-react";
 import DataBoundary, { NotFound } from "../../components/data-boundary";
-import { findCourses, resolveCourseBadge } from "../../data/education";
+import { courseBadges, courseMetadata, findCourses, resolveCourseBadge } from "../../data/education";
 import {
   BookOpen,
   CalendarDays,
@@ -21,12 +21,12 @@ import {
 export default function CoursesPage() {
   const [params, setParams] = useSearchParams();
   const search = params.get("q") ?? "";
-  const semester = params.get("semester") ?? "";
+  const contentType = courseBadges.find((badge) => badge === params.get("type"));
   return (
     <DataBoundary>
       {(data) => {
         const courses = findCourses(data.courses, search).filter(
-          (course) => !semester || String(course.semester) === semester,
+          (course) => !contentType || resolveCourseBadge(course.id, data) === contentType,
         );
         return (
           <div className="page-content">
@@ -34,7 +34,7 @@ export default function CoursesPage() {
             <div className="page-heading">
               <h1>A place for every course.</h1>
               <p>
-                Browse summaries, Study Clubs, and recordings by course or semester.
+                Browse summaries, Study Clubs, and recordings by course or content type.
               </p>
             </div>
             <div className="filter-bar">
@@ -55,23 +55,20 @@ export default function CoursesPage() {
                 />
               </div>
               <label className="select-field">
-                <span className="sr-only">Semester</span>
+                <span className="sr-only">Content Type</span>
                 <select
-                  value={semester}
+                  value={contentType ?? ""}
                   onChange={(event) => {
                     const next = new URLSearchParams(params);
-                    next.set("semester", event.target.value);
+                    if (event.target.value) next.set("type", event.target.value);
+                    else next.delete("type");
                     setParams(next);
                   }}
                 >
-                  <option value="">All semesters</option>
-                  {[...new Set(data.courses.map((course) => course.semester))]
-                    .sort()
-                    .map((value) => (
-                      <option key={value} value={value}>
-                        Semester {value}
-                      </option>
-                    ))}
+                  <option value="">All</option>
+                  {courseBadges.map((badge) => (
+                    <option key={badge}>{badge}</option>
+                  ))}
                 </select>
               </label>
             </div>
@@ -84,7 +81,7 @@ export default function CoursesPage() {
                 {courses.map((course) => (
                   <CourseCard
                     course={course}
-                    badge={resolveCourseBadge(course.id, data)}
+                    data={data}
                     key={course.id}
                     detailed
                   />
@@ -102,7 +99,7 @@ export default function CoursesPage() {
                   </button>
                 }
               >
-                Try another course name or semester.
+                Try another course name or content type.
               </EmptyState>
             )}
           </div>
@@ -149,8 +146,7 @@ export function CoursePage() {
                 <div className="reader-meta course-meta">
                   <span>
                     <GraduationCap size={18} />
-                    Semester {course.semester} ·{" "}
-                    {course.semester % 2 ? "Odd" : "Even"}
+                    {courseMetadata(course, data)}
                   </span>
                   <CourseBadgePill badge={badge} />
                 </div>

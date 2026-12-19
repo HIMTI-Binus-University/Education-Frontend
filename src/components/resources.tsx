@@ -1,3 +1,4 @@
+import type { EducationData } from "../api/education/queries";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -43,6 +44,8 @@ import {
   safeExternalUrl,
   youtubeEmbedUrl,
   resolveCourseIcon,
+  courseMetadata,
+  resolveCourseBadge,
   type CourseBadge,
   type CourseIconName,
   type Course,
@@ -157,11 +160,11 @@ export function SectionHeading({
 export function CourseCard({
   course,
   detailed = false,
-  badge,
+  data,
 }: {
   course: Course;
   detailed?: boolean;
-  badge?: CourseBadge | null;
+  data: EducationData;
 }) {
   return (
     <Link
@@ -171,18 +174,11 @@ export function CourseCard({
       <CourseIcon course={course} />
       <div>
         <h3>{course.name}</h3>
-        {detailed && (
-          <>
-            <p>{course.description}</p>
-            <div className="course-card-meta">
-              <span className="course-semester">
-                Semester {course.semester} ·{" "}
-                {course.semester % 2 ? "Odd" : "Even"}
-              </span>
-              <CourseBadgePill badge={badge} />
-            </div>
-          </>
-        )}
+        {detailed && <p>{course.description}</p>}
+        <div className="course-card-meta">
+          <span className="course-resources">{courseMetadata(course, data)}</span>
+          <CourseBadgePill badge={resolveCourseBadge(course.id, data)} />
+        </div>
       </div>
       <ChevronRight className="row-chevron" size={19} aria-hidden="true" />
     </Link>
@@ -220,25 +216,18 @@ export function SummaryList({
   );
 }
 
-export function SummaryCourses({
-  summaries,
-  courses,
-}: {
-  summaries: SummaryMetadata[];
-  courses: Course[];
-}) {
-  const courseIds = [...new Set(summaries.map((summary) => summary.courseId))];
+export function SummaryCourses({ data }: { data: EducationData }) {
+  const courseIds = new Set(data.summaries.map((summary) => summary.courseId));
   return (
     <div className="panel resource-list">
-      {courseIds.map((id) => {
-        const course = courses.find((item) => item.id === id);
-        if (!course) return null;
+      {data.courses.filter(course => courseIds.has(course.id)).map((course) => {
+        const { id } = course;
         return (
           <Link className="resource-row" to={`/courses/${id}`} key={id}>
             <CourseIcon course={course} />
             <div className="row-copy">
               <h3>{course.name}</h3>
-              <p>Semester {course.semester}</p>
+              <p>{courseMetadata(course, data)}</p>
             </div>
             <ChevronRight
               className="row-chevron"

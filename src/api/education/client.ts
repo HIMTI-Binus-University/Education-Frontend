@@ -25,7 +25,6 @@ const baseUrl = (import.meta.env.VITE_PUBLIC_API_BASE_URL || "/api/public").repl
 const object = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const text = (value: unknown): value is string => typeof value === "string";
 const identifier = (value: unknown): value is string => text(value) && /^[A-Za-z0-9_-]{1,128}$/.test(value);
-const positiveInteger = (value: unknown): value is number => Number.isInteger(value) && Number(value) > 0;
 const invalid = (): never => { throw new PublicApiError("Invalid public API response"); };
 
 function httpsUrl(value: unknown): string {
@@ -38,27 +37,26 @@ function httpsUrl(value: unknown): string {
 }
 
 function course(value: unknown): Course {
-  if (!object(value) || !identifier(value.id) || !text(value.name) || !value.name.trim() || !text(value.code) || !value.code.trim() || !positiveInteger(value.semester) || !text(value.description)) return invalid();
+  if (!object(value) || !identifier(value.id) || !text(value.name) || !value.name.trim() || !text(value.code) || !value.code.trim() || !text(value.description)) return invalid();
   if (value.icon !== undefined && value.icon !== null && !text(value.icon)) return invalid();
   const icon = isCourseIconName(value.icon) ? value.icon : null;
   return {
     id: value.id,
     name: value.name,
     code: value.code,
-    semester: value.semester,
     ...(value.icon === undefined ? {} : { icon }),
     description: value.description,
   };
 }
 
 function metadata(value: unknown): SummaryMetadata {
-  if (!object(value) || !identifier(value.id) || !text(value.title) || !value.title.trim() || !identifier(value.courseId) || !text(value.academicPeriod) || !positiveInteger(value.semester) || !["Mid Exam", "Final Exam"].includes(String(value.examType)) || !Array.isArray(value.contributors)) return invalid();
+  if (!object(value) || !identifier(value.id) || !text(value.title) || !value.title.trim() || !identifier(value.courseId) || !text(value.academicPeriod) || !["Mid Exam", "Final Exam"].includes(String(value.examType)) || !Array.isArray(value.contributors)) return invalid();
   const contributors = value.contributors.map(item => {
     if (!object(item) || !identifier(item.id) || !text(item.displayName) || !item.displayName.trim()) return invalid();
     return { id: item.id, displayName: item.displayName };
   });
   unique(contributors);
-  return { id: value.id, title: value.title, courseId: value.courseId, academicPeriod: value.academicPeriod, semester: value.semester, examType: value.examType as SummaryMetadata["examType"], contributors };
+  return { id: value.id, title: value.title, courseId: value.courseId, academicPeriod: value.academicPeriod, examType: value.examType as SummaryMetadata["examType"], contributors };
 }
 
 function event(value: unknown): AcademicEvent {
@@ -125,7 +123,7 @@ export function parseCatalog(value: unknown): EducationData {
   if (!object(value) || !Array.isArray(value.courses) || !Array.isArray(value.summaries) || !Array.isArray(value.events)) return invalid();
   if (value.videos !== undefined && !Array.isArray(value.videos)) return invalid();
   const result: EducationData = {
-    courses: value.courses.map(course),
+    courses: value.courses.map(course).sort((a, b) => a.name.localeCompare(b.name, "en")),
     summaries: value.summaries.map(metadata),
     events: value.events.map(event),
     videos: (value.videos ?? []).map(video),
@@ -133,11 +131,11 @@ export function parseCatalog(value: unknown): EducationData {
   };
   unique(result.courses); unique(result.summaries); unique(result.events); unique(result.videos);
   if (new Set(result.courses.map(item => item.code.toLowerCase())).size !== result.courses.length) return invalid();
-  const byId = new Map(result.courses.map(item => [item.id, item]));
+  const courseIds = new Set(result.courses.map(item => item.id));
   if (
-    result.summaries.some(item => byId.get(item.courseId)?.semester !== item.semester) ||
-    result.events.some(item => !byId.has(item.courseId)) ||
-    result.videos.some(item => !byId.has(item.courseId))
+    result.summaries.some(item => !courseIds.has(item.courseId)) ||
+    result.events.some(item => !courseIds.has(item.courseId)) ||
+    result.videos.some(item => !courseIds.has(item.courseId))
   ) return invalid();
   return result;
 }

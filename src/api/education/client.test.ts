@@ -42,6 +42,7 @@ describe("public education API", () => {
 
   it("strips document bodies from the catalog and rejects invalid relations/enums/duplicates", () => {
     const data = parseCatalog({ courses, summaries, events });
+    expect(data.courses.map(course => course.name)).toEqual(courses.map(course => course.name).sort((a, b) => a.localeCompare(b, "en")));
     expect(data.summaries[0]).not.toHaveProperty("content");
     expect(() => parseCatalog({ courses: [...courses, courses[0]], summaries, events })).toThrow(PublicApiError);
     expect(() => parseCatalog({ courses: [], summaries, events })).toThrow(PublicApiError);

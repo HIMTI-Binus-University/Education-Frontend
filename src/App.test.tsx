@@ -46,6 +46,26 @@ function mount(
 }
 
 describe("public Education Site", () => {
+  it("filters by the displayed badge and combines content type with search", async () => {
+    const user = userEvent.setup();
+    mount("/courses", {
+      courses, summaries, events,
+      videos: [{ id: "intro", title: "Intro", courseId: "algorithm", tutor: "Andi", youtubeVideoId: "abcdefghijk", youtubeUrl: "https://youtu.be/abcdefghijk" }],
+    });
+    const filter = await screen.findByRole("combobox", { name: "Content Type" });
+    await user.selectOptions(filter, "Lecturer video");
+    expect(screen.getByText("ALGO · 1 summary · 1 video · 1 session")).toBeInTheDocument();
+    await user.selectOptions(filter, "Study club");
+    expect(screen.queryByText("Algorithm & Programming")).not.toBeInTheDocument();
+    expect(screen.getByText("Database Systems")).toBeInTheDocument();
+    await user.selectOptions(filter, "Notes only");
+    expect(screen.getByText("Calculus")).toBeInTheDocument();
+    await user.type(screen.getByRole("textbox", { name: "Find a course" }), "ALGO");
+    expect(screen.getByText("No courses match your filters")).toBeInTheDocument();
+    await user.selectOptions(filter, "All");
+    expect(screen.getByText("Algorithm & Programming")).toBeInTheDocument();
+  });
+
   it("groups UTC starts by WIB and expands a busy day without losing sessions", async () => {
     const user = userEvent.setup();
     const busy = Array.from({ length: 5 }, (_, i) => ({
@@ -346,7 +366,7 @@ describe("public Education Site", () => {
     expect(launcher.querySelectorAll(".watch-bubble button")).toHaveLength(courses.length + 1);
     expect(within(launcher).getAllByRole("button", { name: /^Show \d+ courses? (left|right|above|below)$/ }).length).toBeGreaterThan(0);
     expect(launcher.querySelectorAll('[data-bubble-id^="course-"] .bubble-tone-2')).toHaveLength(courses.length);
-    expect(screen.getByRole("combobox", { name: "Filter Home courses by semester" })).toHaveValue("");
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Semester 1" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Responsi" })).not.toBeInTheDocument();
     const initialCourse = screen.getByRole("button", { name: "Algorithm & Programming" });
@@ -360,36 +380,31 @@ describe("public Education Site", () => {
     const material = screen.getByRole("link", { name: "Materi Responsi" });
     expect(material.querySelector(".bubble-tone-0")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Study Club" }).querySelector(".bubble-tone-0")).toBeInTheDocument();
-    expect(material).toHaveAttribute("href", "/responsi?course=algorithm&semester=1");
+    expect(material).toHaveAttribute("href", "/responsi?course=algorithm");
     expect(launcher).toContainElement(material);
     await user.click(material);
     await screen.findByRole("link", { name: /Dynamic Programming/ });
     expect(screen.queryByRole("link", { name: /Database Systems/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Filter summaries by semester" })).toHaveValue("1");
+    expect(screen.getByRole("combobox", { name: "Filter by course" })).toHaveValue("algorithm");
   });
-  it("toggles inline resources without leaving Home and preserves Search filter/focus", async () => {
+  it("toggles inline resources without leaving Home and restores Search focus", async () => {
     const user = userEvent.setup();
     mount();
     await screen.findByRole("button", { name: "Database Systems" });
-    await user.selectOptions(screen.getByRole("combobox", { name: "Filter Home courses by semester" }), "3");
-    expect(screen.queryByRole("button", { name: "Algorithm & Programming" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Database Systems" }));
-    expect(screen.getByRole("link", { name: "Study Club" })).toHaveAttribute("href", "/study-clubs?type=Study+Club&course=database&semester=3");
+    expect(screen.getByRole("link", { name: "Study Club" })).toHaveAttribute("href", "/study-clubs?type=Study+Club&course=database");
     await user.click(screen.getByRole("button", { name: "Database Systems" }));
     expect(screen.queryByRole("link", { name: "Study Club" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Database Systems" })).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByRole("button", { name: "Database Systems" })).toHaveFocus();
-    expect(screen.getByRole("combobox", { name: "Filter Home courses by semester" })).toHaveValue("3");
-    expect(screen.queryByRole("button", { name: "Algorithm & Programming" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Search" }));
     const input = screen.getByRole("combobox", { name: "Search courses and materials" });
     await user.type(input, "algorithm");
     expect(await screen.findByRole("option", { name: /Algorithm & Programming/ })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Back" }));
-    expect(screen.getByRole("combobox", { name: "Filter Home courses by semester" })).toHaveValue("3");
     expect(screen.getByRole("button", { name: "Search" })).toHaveFocus();
   });
-  it("switches the selected course and clears the inline choices when changing semesters", async () => {
+  it("switches the selected course and clears the inline choices when deselecting it", async () => {
     const user = userEvent.setup();
     mount();
     const algorithm = await screen.findByRole("button", { name: "Algorithm & Programming" });
@@ -398,29 +413,28 @@ describe("public Education Site", () => {
     await user.click(database);
     expect(algorithm).toHaveAttribute("aria-pressed", "false");
     expect(database).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("link", { name: "Materi Responsi" })).toHaveAttribute("href", "/responsi?course=database&semester=3");
-    await user.selectOptions(screen.getByRole("combobox", { name: "Filter Home courses by semester" }), "1");
+    expect(screen.getByRole("link", { name: "Materi Responsi" })).toHaveAttribute("href", "/responsi?course=database");
+    await user.click(database);
     expect(screen.queryByRole("link", { name: "Materi Responsi" })).not.toBeInTheDocument();
   });
-  it("opens a course's Study Club sessions without a semester navigation step", async () => {
+  it("opens a course's Study Club sessions directly", async () => {
     const user = userEvent.setup();
     mount();
     await user.click(await screen.findByRole("button", { name: "Database Systems" }));
     await user.click(screen.getByRole("link", { name: "Study Club" }));
     expect(await screen.findByRole("combobox", { name: "Filter events by course" })).toHaveValue("database");
-    expect(screen.getByRole("combobox", { name: "Filter events by semester" })).toHaveValue("3");
     expect(screen.getByRole("button", { name: "Study Club" })).toHaveAttribute("aria-pressed", "true");
   });
-  it("keeps semester filtering when switching schedule types", async () => {
+  it("keeps course filtering when switching schedule types", async () => {
     const user = userEvent.setup();
-    mount("/study-clubs?type=Study+Club&semester=1&month=2026-11");
+    mount("/study-clubs?type=Study+Club&course=algorithm&month=2026-11");
     await screen.findByRole("heading", { name: "November 2026" });
     const agenda = screen.getByRole("region", { name: "This month's sessions" });
     expect(within(agenda).getByRole("link", { name: /Algorithm Study Club/ })).toBeInTheDocument();
     expect(within(agenda).queryByRole("link", { name: /Database Study Club/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Responsi" }));
     expect(within(agenda).queryByRole("link", { name: /Computer Architecture Responsi/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Filter events by semester" })).toHaveValue("1");
+    expect(screen.getByRole("combobox", { name: "Filter events by course" })).toHaveValue("algorithm");
   });
   it("keeps Search available without inventing courses in an empty catalog", async () => {
     const user = userEvent.setup();
@@ -716,9 +730,10 @@ describe("public Education Site", () => {
       },
     ];
     mount("/courses", { courses, summaries, events, videos, announcement: null });
-    expect(await screen.findByText("Lecturer video")).toBeInTheDocument();
-    expect(screen.getByText("Study club")).toBeInTheDocument();
-    expect(screen.getAllByText("Notes only").length).toBeGreaterThan(0);
+    const algorithm = await screen.findByRole("link", { name: /Algorithm & Programming/ });
+    expect(within(algorithm).getByText("Lecturer video")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Database Systems/ })).toHaveTextContent("Study club");
+    expect(screen.getByRole("link", { name: /Calculus/ })).toHaveTextContent("Notes only");
   });
 
   it("keeps unpublished course resources empty instead of borrowing another course's data", async () => {
