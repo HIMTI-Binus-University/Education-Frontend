@@ -1,3 +1,4 @@
+import { find } from "linkifyjs";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
@@ -9,6 +10,7 @@ import {
   Users,
   ArrowLeft,
   Video,
+  ArrowUpRight,
 } from "lucide-react";
 import DataBoundary, { NotFound } from "../../components/data-boundary";
 import {
@@ -18,7 +20,7 @@ import {
   ExternalAction,
 } from "../../components/resources";
 import { eventDate, eventDateKey, eventTime } from "../../utils/date";
-import { youtubeEmbedUrl } from "../../data/education";
+import { safeExternalUrl, youtubeEmbedUrl, type AcademicEvent } from "../../data/education";
 
 const monthLabel = (year: number, month: number) =>
   new Intl.DateTimeFormat("en-GB", {
@@ -66,17 +68,21 @@ export default function SchedulePage() {
   return (
     <DataBoundary>
       {(data) => {
-        const filtered = data.events.filter(
-          (event) =>
-            eventDateKey(event.startsAt).startsWith(monthKey) &&
-            (!type || event.type === type) &&
-            (!courseId || event.courseId === courseId) &&
-            (!semester || data.courses.some((course) => course.id === event.courseId && String(course.semester) === semester)),
-        );
-        const shown = filtered.filter(
-          (event) =>
-            !selectedDay || Number(eventDateKey(event.startsAt).slice(8, 10)) === selectedDay,
-        );
+        const byDay = new Map<number, AcademicEvent[]>();
+        for (const event of data.events) {
+          if (type && event.type !== type) continue;
+          if (courseId && event.courseId !== courseId) continue;
+          if (semester && !data.courses.some((course) =>
+            course.id === event.courseId && String(course.semester) === semester
+          )) continue;
+          const key = eventDateKey(event.startsAt);
+          if (!key.startsWith(monthKey)) continue;
+          const day = Number(key.slice(8));
+          if (!byDay.has(day)) byDay.set(day, []);
+          byDay.get(day)!.push(event);
+        }
+        const shown = (selectedDay ? byDay.get(selectedDay) ?? [] : [...byDay.values()].flat())
+          .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
         return (
           <div className="page-content">
             <Breadcrumb items={[{ label: "Study Clubs & Responsi" }]} />
@@ -164,9 +170,7 @@ export default function SchedulePage() {
                     ))}
                     {Array.from({ length: days }, (_, index) => {
                       const day = index + 1;
-                      const sessions = filtered.filter(
-                        (event) => Number(eventDateKey(event.startsAt).slice(8, 10)) === day,
-                      );
+                      const sessions = byDay.get(day) ?? [];
                       return (
                         <button
                           type="button"
@@ -179,7 +183,7 @@ export default function SchedulePage() {
                           }
                         >
                           <span>{day}</span>
-                          {sessions.map((event) => (
+                          {sessions.slice(0, 3).map((event) => (
                             <span
                               className={`calendar-event ${event.type === "Responsi" ? "responsi-event" : ""}`}
                               key={event.id}
@@ -187,6 +191,9 @@ export default function SchedulePage() {
                               {event.title}
                             </span>
                           ))}
+                          {sessions.length > 3 && (
+                            <span className="calendar-more">+{sessions.length - 3} more</span>
+                          )}
                         </button>
                       );
                     })}
@@ -242,6 +249,35 @@ export default function SchedulePage() {
   );
 }
 
+const sites: Record<string, string> = {
+  "drive.google.com": "Google Drive",
+  "docs.google.com": "Google Docs",
+  "forms.gle": "Google Forms",
+  "meet.google.com": "Google Meet",
+  "youtube.com": "YouTube",
+  "youtu.be": "YouTube",
+};
+
+function SessionDescription({ text }: { text: string }) {
+  const parts = [];
+  let cursor = 0;
+  for (const match of find(text, "url", { defaultProtocol: "https" })) {
+    const href = safeExternalUrl(match.href);
+    if (!href) continue;
+    const host = new URL(href).hostname.replace(/^www\./, "");
+    const label = /(^|\.)himti(binus)?\.(or\.id|id|link|com|org)$/.test(host)
+      ? "HIMTI"
+      : sites[host] ?? host;
+    parts.push(text.slice(cursor, match.start),
+      <a key={match.start} className="session-chip" href={href} target="_blank" rel="noopener noreferrer" title={host}>
+        {label}<ArrowUpRight size={14} aria-hidden="true" />
+      </a>,
+    );
+    cursor = match.end;
+  }
+  return <p>{parts}{text.slice(cursor)}</p>;
+}
+
 export function EventPage() {
   const { eventId } = useParams();
   const [now, setNow] = useState(Date.now);
@@ -284,7 +320,7 @@ export function EventPage() {
             <div className="event-detail-layout">
               <section className="panel event-description">
                 <h2>About this session</h2>
-                <p>{event.description}</p>
+                <SessionDescription text={event.description} />
                 {!hasEnded && (
                   <>
                     <h3>Before you join</h3>

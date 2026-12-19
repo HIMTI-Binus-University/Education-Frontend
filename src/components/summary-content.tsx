@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import {
   EditorContent,
+  type JSONContent,
   Extension,
   mergeAttributes,
   useEditor,
@@ -75,6 +76,16 @@ const ReaderImage = Image.extend({
   addAttributes() {
     return {
       ...this.parent?.(),
+      width: {
+        default: null,
+        renderHTML: ({ width }) => {
+          const value = String(width).trim();
+          if (!/^\d+(?:\.\d+)?(?:px|%)?$/.test(value) || !parseFloat(value))
+            return {};
+          const size = value.endsWith("%") ? value : parseFloat(value) + "px";
+          return { style: "width: " + size };
+        },
+      },
       src: {
         default: null,
         renderHTML: ({ src }) => {
@@ -124,14 +135,25 @@ const extensions = [
 export default function SummaryContent({ summary }: { summary: Summary }) {
   const content = useMemo(() => {
     let index = 0;
-    return {
-      ...summary.content,
-      content: summary.content.content?.map((node) =>
-        node.type === "heading" && node.attrs?.level === 2
-          ? { ...node, attrs: { ...node.attrs, id: `section-${index++}` } }
-          : node,
-      ),
-    };
+    function prepare(node: JSONContent, depth = 0): JSONContent {
+      const prepared = { ...node };
+      if (depth === 1 && node.type === "heading" && node.attrs?.level === 2) {
+        prepared.attrs = { ...node.attrs, id: `section-${index++}` };
+      }
+      if (node.marks) {
+        prepared.marks = node.marks.map((mark) =>
+          mark.type === "link"
+            ? { type: "link", attrs: { href: mark.attrs?.href } }
+            : mark,
+        );
+      }
+      if (node.content)
+        prepared.content = node.content.map((child) =>
+          prepare(child, depth + 1),
+        );
+      return prepared;
+    }
+    return prepare(summary.content);
   }, [summary.content]);
   const editor = useEditor(
     {

@@ -1,10 +1,11 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   Search,
   ArrowLeft,
   CalendarDays,
   GraduationCap,
+  Download,
   UserRound,
 } from "lucide-react";
 import DataBoundary, { NotFound } from "../../components/data-boundary";
@@ -145,6 +146,31 @@ export default function SummariesPage() {
   );
 }
 
+function DownloadPdf({ course, title }: { course: string; title: string }) {
+  const [status, setStatus] = useState<"idle" | "busy" | "failed">("idle");
+  async function download() {
+    setStatus("busy");
+    try {
+      const { downloadSummary } = await import("./pdf");
+      await downloadSummary(course, title);
+      setStatus("idle");
+    } catch {
+      setStatus("failed");
+    }
+  }
+  return (
+    <>
+      <button type="button" className="button secondary" disabled={status === "busy"} onClick={download}>
+        <Download size={16} aria-hidden="true" />
+        {status === "busy" ? "Preparing PDF..." : "Download PDF"}
+      </button>
+      {status === "failed" && (
+        <p role="alert">Unable to export the full summary. <button className="text-link" onClick={() => window.print()}>Print or save as PDF</button></p>
+      )}
+    </>
+  );
+}
+
 export function ReaderPage() {
   const { summaryId } = useParams();
   const query = useSummary(summaryId);
@@ -211,6 +237,7 @@ export function ReaderPage() {
                     <p>Contributor information is not available yet.</p>
                   )}
                 </div>
+                <DownloadPdf key={summary.id} course={course?.name ?? summary.courseId} title={summary.title} />
               </div>
             </header>
             <div className="reader-layout">
