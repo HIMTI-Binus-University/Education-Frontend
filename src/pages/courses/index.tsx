@@ -34,8 +34,7 @@ export default function CoursesPage() {
             <div className="page-heading">
               <h1>A place for every course.</h1>
               <p>
-                Find your course, then bring its summaries, sessions, and
-                recordings together.
+                Browse summaries, Study Clubs, and recordings by course or semester.
               </p>
             </div>
             <div className="filter-bar">

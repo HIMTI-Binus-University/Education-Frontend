@@ -83,9 +83,9 @@ export default function HomePage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <Megaphone size={15} aria-hidden="true" />
+                  <Megaphone size={18} aria-hidden="true" />
                   <span>{announcement.text}</span>
-                  <ArrowUpRight size={15} aria-hidden="true" />
+                  <ArrowUpRight size={20} aria-hidden="true" />
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </div>

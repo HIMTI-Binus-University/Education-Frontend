@@ -84,6 +84,7 @@ describe("Tiptap public reader", () => {
                   src: "https://example.org/fixture.png",
                   alt: "Public image fixture",
                   width: "45%",
+                  height: 800,
                 },
               },
             ],
@@ -94,9 +95,9 @@ describe("Tiptap public reader", () => {
     const document = await screen.findByRole("document", {
       name: "URL safety fixture summary",
     });
-    expect(
-      screen.getByRole("img", { name: "Public image fixture" }),
-    ).toHaveStyle({ width: "45%" });
+    const image = screen.getByRole("img", { name: "Public image fixture" });
+    expect(image).toHaveStyle({ width: "45%" });
+    expect(image).not.toHaveAttribute("height");
     expect(document.querySelector('[href^="javascript:"]')).toBeNull();
     expect(document.querySelector('[src^="javascript:"]')).toBeNull();
     expect(

@@ -1,5 +1,5 @@
 import { find } from "linkifyjs";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   ChevronLeft,
@@ -40,6 +40,8 @@ export default function SchedulePage() {
     Number(parsedMonth.slice(0, 4)) <= 2100;
   const year = validMonth ? Number(parsedMonth.slice(0, 4)) : Number(today.slice(0, 4));
   const month = validMonth ? Number(parsedMonth.slice(5)) - 1 : Number(today.slice(5, 7)) - 1;
+  const agendaTitle = useRef<HTMLHeadingElement>(null);
+  const selectedButton = useRef<HTMLButtonElement>(null);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const type = params.get("type") ?? "";
   const courseId = params.get("course") ?? "";
@@ -69,7 +71,10 @@ export default function SchedulePage() {
     <DataBoundary>
       {(data) => {
         const byDay = new Map<number, AcademicEvent[]>();
-        for (const event of data.events) {
+        const chronological = [...data.events].sort(
+          (a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt),
+        );
+        for (const event of chronological) {
           if (type && event.type !== type) continue;
           if (courseId && event.courseId !== courseId) continue;
           if (semester && !data.courses.some((course) =>
@@ -81,8 +86,7 @@ export default function SchedulePage() {
           if (!byDay.has(day)) byDay.set(day, []);
           byDay.get(day)!.push(event);
         }
-        const shown = (selectedDay ? byDay.get(selectedDay) ?? [] : [...byDay.values()].flat())
-          .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+        const shown = selectedDay ? byDay.get(selectedDay) ?? [] : [...byDay.values()].flat();
         return (
           <div className="page-content">
             <Breadcrumb items={[{ label: "Study Clubs & Responsi" }]} />
@@ -175,20 +179,27 @@ export default function SchedulePage() {
                         <button
                           type="button"
                           key={day}
+                          ref={selectedDay === day ? selectedButton : undefined}
                           className={`calendar-day${selectedDay === day ? " selected" : ""}${sessions.length ? " has-event" : ""}`}
                           aria-label={`${day} ${monthLabel(year, month)}${sessions.length ? `, ${sessions.length} sessions` : ", no sessions"}`}
+                          aria-controls="session-agenda"
                           aria-pressed={selectedDay === day}
-                          onClick={() =>
-                            setSelectedDay(selectedDay === day ? null : day)
-                          }
+                          onClick={() => {
+                            const opening = selectedDay !== day;
+                            setSelectedDay(opening ? day : null);
+                            if (opening && window.innerWidth <= 1150) {
+                              agendaTitle.current?.focus();
+                            }
+                          }}
                         >
                           <span>{day}</span>
                           {sessions.slice(0, 3).map((event) => (
                             <span
                               className={`calendar-event ${event.type === "Responsi" ? "responsi-event" : ""}`}
                               key={event.id}
+                              title={`${eventTime(event.startsAt)} WIB · ${event.title} · ${event.location}`}
                             >
-                              {event.title}
+                              <time dateTime={event.startsAt}>{eventTime(event.startsAt)}</time> {event.title}
                             </span>
                           ))}
                           {sessions.length > 3 && (
@@ -211,11 +222,12 @@ export default function SchedulePage() {
                 </div>
               </section>
               <section
+                id="session-agenda"
                 className="schedule-agenda"
                 aria-labelledby="agenda-title"
               >
                 <div className="agenda-heading">
-                  <h2 id="agenda-title">
+                  <h2 id="agenda-title" ref={agendaTitle} tabIndex={-1} aria-live="polite">
                     {selectedDay
                       ? `${selectedDay} ${monthLabel(year, month)}`
                       : "This month's sessions"}
@@ -223,7 +235,10 @@ export default function SchedulePage() {
                   {selectedDay && (
                     <button
                       className="text-link"
-                      onClick={() => setSelectedDay(null)}
+                      onClick={() => {
+                        selectedButton.current?.focus();
+                        setSelectedDay(null);
+                      }}
                     >
                       Show month
                     </button>
@@ -270,7 +285,7 @@ function SessionDescription({ text }: { text: string }) {
       : sites[host] ?? host;
     parts.push(text.slice(cursor, match.start),
       <a key={match.start} className="session-chip" href={href} target="_blank" rel="noopener noreferrer" title={host}>
-        {label}<ArrowUpRight size={14} aria-hidden="true" />
+        <span>{label}</span><ArrowUpRight size={16} aria-hidden="true" />
       </a>,
     );
     cursor = match.end;

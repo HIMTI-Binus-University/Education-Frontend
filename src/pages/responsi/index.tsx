@@ -6,6 +6,7 @@ import {
   CalendarDays,
   GraduationCap,
   Download,
+  LoaderCircle,
   UserRound,
 } from "lucide-react";
 import DataBoundary, { NotFound } from "../../components/data-boundary";
@@ -160,8 +161,12 @@ function DownloadPdf({ course, title }: { course: string; title: string }) {
   }
   return (
     <>
-      <button type="button" className="button secondary" disabled={status === "busy"} onClick={download}>
-        <Download size={16} aria-hidden="true" />
+      <button type="button" className="button secondary pdf-action" aria-busy={status === "busy"} disabled={status === "busy"} onClick={download}>
+        {status === "busy" ? (
+          <LoaderCircle size={18} aria-hidden="true" />
+        ) : (
+          <Download size={18} aria-hidden="true" />
+        )}
         {status === "busy" ? "Preparing PDF..." : "Download PDF"}
       </button>
       {status === "failed" && (
@@ -210,7 +215,10 @@ export function ReaderPage() {
             </Link>
             <header className="reader-heading">
               <p className="context-label">{course?.name}</p>
-              <h1>{summary.title}</h1>
+              <div className="reader-title">
+                <h1>{summary.title}</h1>
+                <DownloadPdf key={summary.id} course={course?.name ?? summary.courseId} title={summary.title} />
+              </div>
               <div className="reader-details">
                 <div className="reader-meta">
                   <span>
@@ -237,7 +245,6 @@ export function ReaderPage() {
                     <p>Contributor information is not available yet.</p>
                   )}
                 </div>
-                <DownloadPdf key={summary.id} course={course?.name ?? summary.courseId} title={summary.title} />
               </div>
             </header>
             <div className="reader-layout">
