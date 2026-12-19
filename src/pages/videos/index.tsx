@@ -9,29 +9,40 @@ export default function VideosPage() {
   const [params, setParams] = useSearchParams();
   const courseId = params.get("course") ?? "";
   const eventId = params.get("event");
+  const videoId = params.get("video");
   return (
     <DataBoundary>
       {(data) => {
+        const standaloneVideos = (data.videos ?? []).filter(
+          (video) => !courseId || video.courseId === courseId,
+        );
         const recordings = data.events.filter(
           (event) =>
             youtubeEmbedUrl(event.recordingUrl) &&
             (!courseId || event.courseId === courseId),
         );
-        const selected = recordings.find((event) => event.id === eventId);
+        const selectedVideo = standaloneVideos.find(
+          (video) => video.id === videoId,
+        );
+        const selectedEvent = selectedVideo
+          ? undefined
+          : recordings.find((event) => event.id === eventId);
+        const hasAny = standaloneVideos.length > 0 || recordings.length > 0;
+
         return (
           <div className="page-content">
             <Breadcrumb items={[{ label: "Videos" }]} />
             <div className="page-heading">
               <h1>Missed it? Revisit it.</h1>
               <p>
-                Watch available recordings from Study Clubs and Responsi,
-                connected to your courses.
+                Watch tutor videos and available recordings from Study Clubs and
+                Responsi, connected to your courses.
               </p>
             </div>
             <div className="filter-bar">
               <div className="filter-intro">
                 <Video size={21} aria-hidden="true" />
-                <span>Session recordings</span>
+                <span>Videos &amp; recordings</span>
               </div>
               <label className="select-field">
                 <span className="sr-only">Filter recordings by course</span>
@@ -53,30 +64,63 @@ export default function VideosPage() {
                 </select>
               </label>
             </div>
-            {selected && (
+            {selectedVideo && (
               <section className="recording-player panel">
                 <iframe
-                  src={youtubeEmbedUrl(selected.recordingUrl)!}
-                  title={`${selected.title} recording`}
+                  src={`https://www.youtube-nocookie.com/embed/${selectedVideo.youtubeVideoId}`}
+                  title={`${selectedVideo.title} video`}
                   allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                   referrerPolicy="strict-origin-when-cross-origin"
                 />
                 <div>
-                  <h2>{selected.title}</h2>
+                  <h2>{selectedVideo.title}</h2>
                   <p>
-                    {selected.type} · {eventDate(selected.startsAt)}
+                    {data.courses.find(
+                      (course) => course.id === selectedVideo.courseId,
+                    )?.name}
+                    {selectedVideo.tutor?.trim()
+                      ? ` · Tutor: ${selectedVideo.tutor.trim()}`
+                      : ""}
                   </p>
                   <div className="player-links">
                     <Link
                       className="text-link"
-                      to={`/courses/${selected.courseId}`}
+                      to={`/courses/${selectedVideo.courseId}`}
+                    >
+                      Open course
+                    </Link>
+                  </div>
+                </div>
+              </section>
+            )}
+            {selectedEvent && (
+              <section className="recording-player panel">
+                <iframe
+                  src={youtubeEmbedUrl(selectedEvent.recordingUrl)!}
+                  title={`${selectedEvent.title} recording`}
+                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
+                <div>
+                  <h2>{selectedEvent.title}</h2>
+                  <p>
+                    {selectedEvent.type} · {eventDate(selectedEvent.startsAt)}
+                    {selectedEvent.lecturer?.trim()
+                      ? ` · Lecturer: ${selectedEvent.lecturer.trim()}`
+                      : ""}
+                  </p>
+                  <div className="player-links">
+                    <Link
+                      className="text-link"
+                      to={`/courses/${selectedEvent.courseId}`}
                     >
                       Open course
                     </Link>
                     <Link
                       className="text-link"
-                      to={`/study-clubs/${selected.id}`}
+                      to={`/study-clubs/${selectedEvent.id}`}
                     >
                       Session details
                     </Link>
@@ -84,15 +128,47 @@ export default function VideosPage() {
                 </div>
               </section>
             )}
-            {recordings.length ? (
+            {hasAny ? (
               <div className="video-grid">
+                {standaloneVideos.map((video) => (
+                  <button
+                    className="recording-card panel"
+                    key={`video-${video.id}`}
+                    aria-pressed={selectedVideo?.id === video.id}
+                    onClick={() => {
+                      const next = new URLSearchParams(params);
+                      next.delete("event");
+                      next.set("video", video.id);
+                      setParams(next);
+                    }}
+                  >
+                    <span className="video-cover">
+                      <Play size={36} aria-hidden="true" />
+                      <span>{video.tutor?.trim() ? "Tutor video" : "Video"}</span>
+                    </span>
+                    <span className="recording-copy">
+                      <strong>{video.title}</strong>
+                      <span>
+                        {
+                          data.courses.find(
+                            (course) => course.id === video.courseId,
+                          )?.name
+                        }
+                      </span>
+                      {video.tutor?.trim() && (
+                        <span>Tutor: {video.tutor.trim()}</span>
+                      )}
+                    </span>
+                  </button>
+                ))}
                 {recordings.map((event) => (
                   <button
                     className="recording-card panel"
-                    key={event.id}
-                    aria-pressed={selected?.id === event.id}
+                    key={`event-${event.id}`}
+                    aria-pressed={selectedEvent?.id === event.id}
                     onClick={() => {
                       const next = new URLSearchParams(params);
+                      next.delete("video");
                       next.set("event", event.id);
                       setParams(next);
                     }}
@@ -110,7 +186,12 @@ export default function VideosPage() {
                           )?.name
                         }
                       </span>
-                      <span>{eventDate(event.startsAt)}</span>
+                      <span>
+                        {eventDate(event.startsAt)}
+                        {event.lecturer?.trim()
+                          ? ` · Lecturer: ${event.lecturer.trim()}`
+                          : ""}
+                      </span>
                     </span>
                   </button>
                 ))}

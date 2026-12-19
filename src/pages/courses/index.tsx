@@ -1,13 +1,14 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, GraduationCap, Search } from "lucide-react";
 import DataBoundary, { NotFound } from "../../components/data-boundary";
-import { findCourses } from "../../data/education";
+import { findCourses, resolveCourseBadge } from "../../data/education";
 import {
   BookOpen,
   CalendarDays,
   FileText,
   Video,
   SectionHeading,
+  CourseBadgePill,
   CourseCard,
   SummaryList,
   EventList,
@@ -82,7 +83,12 @@ export default function CoursesPage() {
             {courses.length ? (
               <div className="course-grid directory-grid">
                 {courses.map((course) => (
-                  <CourseCard course={course} key={course.id} detailed />
+                  <CourseCard
+                    course={course}
+                    badge={resolveCourseBadge(course.id, data)}
+                    key={course.id}
+                    detailed
+                  />
                 ))}
               </div>
             ) : (
@@ -120,6 +126,10 @@ export function CoursePage() {
         const events = data.events.filter(
           (event) => event.courseId === course.id,
         );
+        const videos = (data.videos ?? []).filter(
+          (video) => video.courseId === course.id,
+        );
+        const badge = resolveCourseBadge(course.id, data);
         return (
           <div className="page-content">
             <Breadcrumb
@@ -143,6 +153,7 @@ export function CoursePage() {
                     Semester {course.semester} ·{" "}
                     {course.semester % 2 ? "Odd" : "Even"}
                   </span>
+                  <CourseBadgePill badge={badge} />
                 </div>
               </div>
             </header>
@@ -176,7 +187,11 @@ export function CoursePage() {
               </section>
               <section id="recordings">
                 <SectionHeading icon={Video} title="Course recordings" />
-                <RecordingList events={events} courses={data.courses} />
+                <RecordingList
+                  events={events}
+                  courses={data.courses}
+                  videos={videos}
+                />
               </section>
             </div>
             <Link to="/courses" className="text-link back-directory">

@@ -1,34 +1,117 @@
 import type { JSONContent } from "@tiptap/react";
 
-export const courseIconNames = ["code", "database", "math", "box", "network", "terminal", "book"] as const;
+export const courseIconNames = [
+  "BookOpen",
+  "GraduationCap",
+  "Library",
+  "Code",
+  "CodeXml",
+  "Terminal",
+  "Braces",
+  "Binary",
+  "Database",
+  "Server",
+  "Network",
+  "Cloud",
+  "Cpu",
+  "CircuitBoard",
+  "Monitor",
+  "Laptop",
+  "Smartphone",
+  "Globe",
+  "Shield",
+  "Lock",
+  "Brain",
+  "Bot",
+  "Calculator",
+  "Sigma",
+  "ChartBar",
+  "ChartLine",
+  "GitBranch",
+  "Workflow",
+  "Palette",
+  "PenTool",
+] as const;
 export type CourseIconName = typeof courseIconNames[number];
+
+const courseIconNameSet = new Set<string>(courseIconNames);
+
+export function isCourseIconName(value: unknown): value is CourseIconName {
+  return typeof value === "string" && courseIconNameSet.has(value);
+}
 
 export interface Course {
   id: string;
   name: string;
   code: string;
   semester: number;
-  icon?: CourseIconName;
+  icon?: CourseIconName | null;
   description: string;
 }
 
 const courseIconRules: [CourseIconName, RegExp][] = [
-  ["database", /\b(databases?|basis data|pangkalan data|sql|db|dbms|rdbms)\b/],
-  ["terminal", /\b(operating systems?|sistem operasi|linux|unix|os|information security|keamanan informasi)\b/],
-  ["network", /\b(networks?|networking|jaringan|distributed systems?|sistem terdistribusi|net)\b/],
-  ["math", /\b(mathematics|math|matematika|calculus|kalkulus|algebra|aljabar|statistics|statistika|statistik|probability|probabilitas|diskrit|calc|stat|linalg|dmath)\b/],
-  ["box", /\b(architecture|arsitektur|computer graphics|grafika komputer|software engineering|rekayasa perangkat lunak|arch|cg|se)\b/],
-  ["code", /\b(programming|pemrograman|algorithms?|algoritma|data structures?|struktur data|web|coding|oop|algo|ds)\b/],
+  ["Database", /\b(databases?|basis data|pangkalan data|sql|db|dbms|rdbms)\b/],
+  ["Shield", /\b(information security|keamanan informasi|cybersecurity|cryptography)\b/],
+  ["Terminal", /\b(operating systems?|sistem operasi|linux|unix|os)\b/],
+  ["Network", /\b(networks?|networking|jaringan|distributed systems?|sistem terdistribusi|net)\b/],
+  ["Sigma", /\b(mathematics|math|matematika|calculus|kalkulus|algebra|aljabar|statistics|statistika|statistik|probability|probabilitas|diskrit|calc|stat|linalg|dmath)\b/],
+  ["Cpu", /\b(architecture|arsitektur|computer graphics|grafika komputer|software engineering|rekayasa perangkat lunak|arch|cg|se)\b/],
+  ["CodeXml", /\b(programming|pemrograman|algorithms?|algoritma|data structures?|struktur data|web|coding|oop|algo|ds)\b/],
 ];
 
-export function resolveCourseIcon(course: Pick<Course, "name" | "code" | "icon">): CourseIconName {
-  if (course.icon) return course.icon;
+export function resolveCourseIcon(
+  course: Pick<Course, "name" | "code"> & { icon?: string | null },
+): CourseIconName {
+  if (isCourseIconName(course.icon)) return course.icon;
   for (const value of [course.name, course.code]) {
     const normalized = value.toLocaleLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
     const match = courseIconRules.find(([, pattern]) => pattern.test(normalized));
     if (match) return match[0];
   }
-  return "book";
+  return "BookOpen";
+}
+
+export interface CourseVideo {
+  id: string;
+  title: string;
+  courseId: string;
+  tutor: string | null;
+  youtubeVideoId: string;
+  youtubeUrl: string;
+}
+
+export interface Announcement {
+  text: string;
+  link: string;
+}
+
+export type CourseBadge = "Lecturer video" | "Study club" | "Notes only";
+
+export function resolveCourseBadge(
+  courseId: string,
+  data: {
+    summaries: SummaryMetadata[];
+    events: AcademicEvent[];
+    videos?: CourseVideo[];
+  },
+): CourseBadge | null {
+  const courseVideos = (data.videos ?? []).filter((v) => v.courseId === courseId);
+  const courseEvents = data.events.filter((e) => e.courseId === courseId);
+  const courseSummaries = data.summaries.filter((s) => s.courseId === courseId);
+
+  if (
+    courseVideos.some((v) => Boolean(v.tutor?.trim())) ||
+    courseEvents.some((e) => Boolean(e.lecturer?.trim()))
+  ) {
+    return "Lecturer video";
+  }
+  if (courseEvents.some((e) => e.type === "Study Club")) {
+    return "Study club";
+  }
+  if (courseSummaries.length > 0) {
+    return "Notes only";
+  }
+  return null;
 }
 
 export interface Contributor {
@@ -55,6 +138,7 @@ export interface AcademicEvent {
   title: string;
   type: "Study Club" | "Responsi";
   courseId: string;
+  lecturer?: string | null;
   startsAt: string;
   endsAt: string;
   location: string;

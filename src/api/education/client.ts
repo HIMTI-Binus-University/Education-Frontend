@@ -1,11 +1,20 @@
 import type { JSONContent } from "@tiptap/react";
-import type { AcademicEvent, Course, Summary, SummaryMetadata } from "../../data/education";
-import { courseIconNames } from "../../data/education";
+import type {
+  AcademicEvent,
+  Announcement,
+  Course,
+  CourseVideo,
+  Summary,
+  SummaryMetadata,
+} from "../../data/education";
+import { isCourseIconName } from "../../data/education";
 
 export interface EducationData {
   courses: Course[];
   summaries: SummaryMetadata[];
   events: AcademicEvent[];
+  videos: CourseVideo[];
+  announcement: Announcement | null;
 }
 
 export class PublicApiError extends Error {
@@ -19,10 +28,27 @@ const identifier = (value: unknown): value is string => text(value) && /^[A-Za-z
 const positiveInteger = (value: unknown): value is number => Number.isInteger(value) && Number(value) > 0;
 const invalid = (): never => { throw new PublicApiError("Invalid public API response"); };
 
+function httpsUrl(value: unknown): string {
+  if (!text(value)) return invalid();
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password) return invalid();
+  } catch { return invalid(); }
+  return value;
+}
+
 function course(value: unknown): Course {
   if (!object(value) || !identifier(value.id) || !text(value.name) || !value.name.trim() || !text(value.code) || !value.code.trim() || !positiveInteger(value.semester) || !text(value.description)) return invalid();
-  if (value.icon !== undefined && !courseIconNames.includes(value.icon as typeof courseIconNames[number])) return invalid();
-  return { id: value.id, name: value.name, code: value.code, semester: value.semester, ...(value.icon === undefined ? {} : { icon: value.icon as Course["icon"] }), description: value.description };
+  if (value.icon !== undefined && value.icon !== null && !text(value.icon)) return invalid();
+  const icon = isCourseIconName(value.icon) ? value.icon : null;
+  return {
+    id: value.id,
+    name: value.name,
+    code: value.code,
+    semester: value.semester,
+    ...(value.icon === undefined ? {} : { icon }),
+    description: value.description,
+  };
 }
 
 function metadata(value: unknown): SummaryMetadata {
@@ -37,20 +63,58 @@ function metadata(value: unknown): SummaryMetadata {
 
 function event(value: unknown): AcademicEvent {
   if (!object(value) || !identifier(value.id) || !text(value.title) || !value.title.trim() || !identifier(value.courseId) || !["Study Club", "Responsi"].includes(String(value.type)) || !text(value.location) || !text(value.description)) return invalid();
+  if (value.lecturer !== undefined && value.lecturer !== null && !text(value.lecturer)) return invalid();
   const timestamp = (time: unknown): time is string => text(time) && /(?:Z|[+-]\d{2}:\d{2})$/.test(time) && Number.isFinite(Date.parse(time));
   if (!timestamp(value.startsAt) || !timestamp(value.endsAt) || Date.parse(value.endsAt) <= Date.parse(value.startsAt)) return invalid();
   if (value.quota !== undefined && (!Number.isInteger(value.quota) || Number(value.quota) < 0)) return invalid();
   const links: Partial<Pick<AcademicEvent, "meetingUrl" | "registrationUrl" | "recordingUrl">> = {};
   for (const key of ["meetingUrl", "registrationUrl", "recordingUrl"] as const) {
     if (value[key] === undefined) continue;
-    if (!text(value[key])) return invalid();
-    try {
-      const url = new URL(value[key]);
-      if (url.protocol !== "https:" || url.username || url.password) return invalid();
-    } catch { return invalid(); }
-    links[key] = value[key];
+    links[key] = httpsUrl(value[key]);
   }
-  return { id: value.id, title: value.title, courseId: value.courseId, type: value.type as AcademicEvent["type"], startsAt: value.startsAt, endsAt: value.endsAt, location: value.location, description: value.description, ...links, ...(value.quota === undefined ? {} : { quota: Number(value.quota) }) };
+  return {
+    id: value.id,
+    title: value.title,
+    courseId: value.courseId,
+    type: value.type as AcademicEvent["type"],
+    ...(value.lecturer === undefined ? {} : { lecturer: value.lecturer }),
+    startsAt: value.startsAt,
+    endsAt: value.endsAt,
+    location: value.location,
+    description: value.description,
+    ...links,
+    ...(value.quota === undefined ? {} : { quota: Number(value.quota) }),
+  };
+}
+
+function video(value: unknown): CourseVideo {
+  if (
+    !object(value) ||
+    !identifier(value.id) ||
+    !text(value.title) ||
+    !value.title.trim() ||
+    !identifier(value.courseId) ||
+    (value.tutor !== undefined && value.tutor !== null && !text(value.tutor)) ||
+    !text(value.youtubeVideoId) ||
+    !/^[\w-]{11}$/.test(value.youtubeVideoId) ||
+    !text(value.youtubeUrl)
+  ) {
+    return invalid();
+  }
+  return {
+    id: value.id,
+    title: value.title,
+    courseId: value.courseId,
+    tutor: value.tutor ?? null,
+    youtubeVideoId: value.youtubeVideoId,
+    youtubeUrl: httpsUrl(value.youtubeUrl),
+  };
+}
+
+function announcement(value: unknown): Announcement | null {
+  if (value === undefined || value === null) return null;
+  if (!object(value) || !text(value.text) || !value.text.trim()) return invalid();
+  return { text: value.text.trim(), link: httpsUrl(value.link) };
 }
 
 function unique(items: { id: string }[]) {
@@ -59,11 +123,22 @@ function unique(items: { id: string }[]) {
 
 export function parseCatalog(value: unknown): EducationData {
   if (!object(value) || !Array.isArray(value.courses) || !Array.isArray(value.summaries) || !Array.isArray(value.events)) return invalid();
-  const result = { courses: value.courses.map(course), summaries: value.summaries.map(metadata), events: value.events.map(event) };
-  unique(result.courses); unique(result.summaries); unique(result.events);
+  if (value.videos !== undefined && !Array.isArray(value.videos)) return invalid();
+  const result: EducationData = {
+    courses: value.courses.map(course),
+    summaries: value.summaries.map(metadata),
+    events: value.events.map(event),
+    videos: (value.videos ?? []).map(video),
+    announcement: announcement(value.announcement),
+  };
+  unique(result.courses); unique(result.summaries); unique(result.events); unique(result.videos);
   if (new Set(result.courses.map(item => item.code.toLowerCase())).size !== result.courses.length) return invalid();
   const byId = new Map(result.courses.map(item => [item.id, item]));
-  if (result.summaries.some(item => byId.get(item.courseId)?.semester !== item.semester) || result.events.some(item => !byId.has(item.courseId))) return invalid();
+  if (
+    result.summaries.some(item => byId.get(item.courseId)?.semester !== item.semester) ||
+    result.events.some(item => !byId.has(item.courseId)) ||
+    result.videos.some(item => !byId.has(item.courseId))
+  ) return invalid();
   return result;
 }
 

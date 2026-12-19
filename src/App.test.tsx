@@ -9,6 +9,7 @@ import {
   events,
   summaries,
 } from "./test/fixtures/education";
+import type { Announcement, CourseVideo } from "./data/education";
 import { findSummaries, youtubeEmbedUrl, safeExternalUrl } from "./data/education";
 import { educationKey, summaryKey } from "./api/education/queries";
 
@@ -20,12 +21,18 @@ function mount(
     courses: typeof courses;
     events: typeof events;
     summaries: typeof summaries;
-  } = { courses, events, summaries },
+    videos?: CourseVideo[];
+    announcement?: Announcement | null;
+  } = { courses, events, summaries, videos: [], announcement: null },
 ) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  client.setQueryData(educationKey, data);
+  client.setQueryData(educationKey, {
+    videos: [],
+    announcement: null,
+    ...data,
+  });
   data.summaries.forEach(summary => client.setQueryData(summaryKey(summary.id), summary));
   const readerId = path.match(/^\/responsi\/([^/?]+)/)?.[1];
   if (readerId && !data.summaries.some(summary => summary.id === readerId)) client.setQueryData(summaryKey(readerId), null);
@@ -659,6 +666,58 @@ describe("public Education Site", () => {
       ).toBeInTheDocument();
     },
   );
+
+  it("renders hero announcement when active and hides it when null", () => {
+    mount("/", {
+      courses,
+      summaries,
+      events,
+      videos: [],
+      announcement: {
+        text: "Mid Exam Responsi registration is open",
+        link: "https://himti.or.id/responsi",
+      },
+    });
+    const banner = screen.getByRole("link", {
+      name: /Mid Exam Responsi registration is open/,
+    });
+    expect(banner).toHaveAttribute("href", "https://himti.or.id/responsi");
+    expect(banner).toHaveAttribute("target", "_blank");
+  });
+
+  it("renders standalone tutor videos on Videos and Course pages with Tutor credit", async () => {
+    const videos: CourseVideo[] = [
+      {
+        id: "dp-tutor-video",
+        title: "Dynamic Programming Deep Dive",
+        courseId: "algorithm",
+        tutor: "Kak Andi",
+        youtubeVideoId: "abcdefghijk",
+        youtubeUrl: "https://youtu.be/abcdefghijk",
+      },
+    ];
+    mount("/videos?video=dp-tutor-video", { courses, summaries, events, videos, announcement: null });
+    const player = await screen.findByTitle("Dynamic Programming Deep Dive video");
+    expect(player).toHaveAttribute("src", "https://www.youtube-nocookie.com/embed/abcdefghijk");
+    expect(screen.getAllByText(/Tutor: Kak Andi/).length).toBeGreaterThan(0);
+  });
+
+  it("renders course content badges on Courses page", async () => {
+    const videos: CourseVideo[] = [
+      {
+        id: "dp-tutor-video",
+        title: "DP Deep Dive",
+        courseId: "algorithm",
+        tutor: "Kak Andi",
+        youtubeVideoId: "abcdefghijk",
+        youtubeUrl: "https://youtu.be/abcdefghijk",
+      },
+    ];
+    mount("/courses", { courses, summaries, events, videos, announcement: null });
+    expect(await screen.findByText("Lecturer video")).toBeInTheDocument();
+    expect(screen.getByText("Study club")).toBeInTheDocument();
+    expect(screen.getAllByText("Notes only").length).toBeGreaterThan(0);
+  });
 
   it("keeps unpublished course resources empty instead of borrowing another course's data", async () => {
     mount("/courses/networks");

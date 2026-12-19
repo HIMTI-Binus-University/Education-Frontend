@@ -6,6 +6,25 @@
   align-items: center;
 }
 .launcher-content { width: 100%; margin-block: 0; }
+.launcher-announcement-wrap { display: flex; justify-content: center; margin-bottom: 18px; padding: 0 12px; }
+.launcher-announcement {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(640px, 100%);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #eaf3ff;
+  border: 1px solid #bfd8fb;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.launcher-announcement:hover { background: #dcebff; border-color: #8bb7f6; }
+.launcher-announcement span { overflow-wrap: anywhere; }
 .launcher-heading { text-align: center; padding: 0 12px; }
 .launcher-heading h1 { font-size: clamp(32px, 4.2vw, 54px); font-weight: 750; letter-spacing: -.035em; line-height: 1.16; }
 .launcher-heading h1 span { color: var(--primary); }
@@ -73,6 +92,16 @@
 .watch-bubble-content .icon-tile { background: transparent; color: inherit; width: 30px; height: 30px; padding: 0; }
 .watch-bubble-content .icon-tile svg { width: 26px; height: 26px; }
 .watch-course-name { font-size: 12px; text-wrap: balance; line-height: 1.35; }
+.watch-course-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #ffffff24;
+  color: #eaf3ff;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
 .watch-bubble-content small { font-size: 10px; font-weight: 500; line-height: 1.2; }
 .watch-bubble-content:has(.semester-number) { gap: 0; }
 .semester-word { font-size: 12px; font-weight: 500; }
