@@ -6,24 +6,27 @@
   align-items: center;
 }
 .launcher-content { width: 100%; margin-block: 0; }
-.launcher-announcement-wrap { display: flex; justify-content: center; margin-bottom: 18px; padding: 0 12px; }
+.launcher-announcement-wrap { display: flex; justify-content: center; margin-bottom: 16px; }
 .launcher-announcement {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   max-width: min(640px, 100%);
-  padding: 8px 16px;
+  min-height: 44px;
+  padding: 8px 12px 8px 16px;
   border-radius: 999px;
   background: #eaf3ff;
   border: 1px solid #bfd8fb;
-  color: var(--primary);
+  color: var(--ink);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 650;
   line-height: 1.35;
   text-align: left;
   transition: background-color 160ms ease, border-color 160ms ease;
 }
-.launcher-announcement:hover { background: #dcebff; border-color: #8bb7f6; }
+.launcher-announcement svg { flex: none; color: var(--primary); }
+.launcher-announcement svg:last-of-type { border-radius: 50%; background: var(--primary); color: white; padding: 2px; }
+.launcher-announcement:is(:hover, :focus-visible) { background: #dcebff; border-color: #8bb7f6; }
 .launcher-announcement span { overflow-wrap: anywhere; }
 .launcher-heading { text-align: center; padding: 0 12px; }
 .launcher-heading h1 { font-size: clamp(32px, 4.2vw, 54px); font-weight: 750; letter-spacing: -.035em; line-height: 1.16; }
@@ -142,12 +145,15 @@
   .watch-bubble-surface { transition: none; }
 }
 @media (max-width: 640px) {
-  .home-launcher { padding: 136px 16px 22px; }
+  .home-launcher { padding: 112px 16px 22px; }
+  .launcher-announcement { border-radius: 16px; padding: 10px 12px; gap: 10px; }
   .launcher-heading h1 { font-size: clamp(30px, 7vw, 40px); }
   .launcher-heading > p { font-size: 12px; }
   .watch-viewport { height: 420px; margin-top: 24px; border-radius: 24px; }
   .watch-viewport.is-search { height: auto; }
   .watch-bubble-content { gap: 6px; padding: 10px; }
+  .watch-bubble-content:has(.watch-course-badge) { gap: 3px; }
+  .watch-course-badge { font-size: 9px; padding: 2px 5px; white-space: nowrap; }
   .watch-bubble-content > svg { width: 30px; height: 30px; }
   .watch-bubble-content > .watch-search-icon { width: 30px; height: 30px; }
   .home-search-icon-slot { width: 20px; }
@@ -168,10 +174,10 @@
 
 /* Large screens: Home is one non-scrolling viewport (heading + watch only). */
 @media (min-width: 1024px) and (min-height: 640px) {
-  .site-shell.is-home { height: 100dvh; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .site-shell.is-home { height: 100dvh; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
   .is-home #main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   .is-home .home-page-transition { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-  .is-home .home-launcher { flex: 1 1 auto; min-height: 0; padding: clamp(124px, 17svh, 168px) 24px clamp(24px, 4svh, 48px); }
+  .is-home .home-launcher { flex: 1 1 auto; min-height: 0; padding: clamp(116px, 14svh, 144px) 24px clamp(24px, 4svh, 48px); }
   .is-home .launcher-content { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   .is-home .launcher-heading h1 { font-size: clamp(28px, min(3.2vw, 4.8svh), 44px); }
   .is-home .launcher-heading > p { margin-top: clamp(8px, 1.6svh, 16px); }

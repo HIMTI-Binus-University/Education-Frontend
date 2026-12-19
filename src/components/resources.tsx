@@ -93,7 +93,13 @@ export function CourseBadgePill({ badge }: { badge?: CourseBadge | null }) {
       : badge === "Study club"
         ? "study-club"
         : "notes";
-  return <span className={`course-badge is-${tone}`}>{badge}</span>;
+  const Icon = tone === "lecturer" ? Play : tone === "study-club" ? CalendarDays : FileText;
+  return (
+    <span className={`course-badge is-${tone}`}>
+      <Icon size={14} aria-hidden="true" />
+      {badge}
+    </span>
+  );
 }
 
 export function CourseIcon({ course }: { course: Course }) {
@@ -109,7 +115,7 @@ export function IconTile({
 }) {
   return (
     <span className={`icon-tile${small ? " small" : ""}`}>
-      <Icon aria-hidden="true" size={small ? 21 : 26} strokeWidth={1.8} />
+      <Icon aria-hidden="true" size={small ? 20 : 24} strokeWidth={1.8} />
     </span>
   );
 }
@@ -262,7 +268,7 @@ export function EventList({ events }: { events: AcademicEvent[] }) {
           <div className="row-copy">
             <h3>{event.title}</h3>
             <p>
-              {eventTime(event.startsAt)} WIB <span>·</span> {event.location}
+              <time dateTime={event.startsAt}>{eventTime(event.startsAt)} WIB</time> · {event.location}
             </p>
           </div>
           <ChevronRight className="row-chevron" size={18} aria-hidden="true" />

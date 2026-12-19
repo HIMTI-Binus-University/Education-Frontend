@@ -1,5 +1,5 @@
 import { useSearchParams, Link } from "react-router-dom";
-import { Play, Video } from "lucide-react";
+import { Play, UserRound, Video } from "lucide-react";
 import DataBoundary from "../../components/data-boundary";
 import { Breadcrumb, EmptyState } from "../../components/resources";
 import { eventDate } from "../../utils/date";
@@ -143,7 +143,7 @@ export default function VideosPage() {
                     }}
                   >
                     <span className="video-cover">
-                      <Play size={36} aria-hidden="true" />
+                      <Play size={26} aria-hidden="true" />
                       <span>{video.tutor?.trim() ? "Tutor video" : "Video"}</span>
                     </span>
                     <span className="recording-copy">
@@ -156,7 +156,10 @@ export default function VideosPage() {
                         }
                       </span>
                       {video.tutor?.trim() && (
-                        <span>Tutor: {video.tutor.trim()}</span>
+                        <span className="tutor-credit">
+                          <UserRound size={16} aria-hidden="true" />
+                          Tutor: {video.tutor.trim()}
+                        </span>
                       )}
                     </span>
                   </button>
@@ -174,7 +177,7 @@ export default function VideosPage() {
                     }}
                   >
                     <span className="video-cover">
-                      <Play size={36} aria-hidden="true" />
+                      <Play size={26} aria-hidden="true" />
                       <span>{event.type}</span>
                     </span>
                     <span className="recording-copy">

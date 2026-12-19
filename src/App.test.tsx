@@ -50,11 +50,13 @@ describe("public Education Site", () => {
     const user = userEvent.setup();
     const busy = Array.from({ length: 5 }, (_, i) => ({
       ...events[0], id: "busy-" + i, title: "Workshop " + i,
-      startsAt: "2026-10-31T17:00:00Z", endsAt: "2026-10-31T18:00:00Z",
+      startsAt: `2026-10-31T17:0${4 - i}:00Z`, endsAt: "2026-10-31T18:00:00Z",
     }));
     mount("/study-clubs?month=2026-11", { courses, summaries, events: [...busy, ...events] });
     const day = screen.getByRole("button", { name: "1 November 2026, 5 sessions" });
     expect(within(day).getAllByText(/Workshop/)).toHaveLength(3);
+    expect(within(day).getByText("00:00")).toBeInTheDocument();
+    expect(within(day).queryByText("00:04")).toBeNull();
     await user.click(within(day).getByText("+2 more"));
     expect(screen.getAllByRole("link", { name: /Workshop/ })).toHaveLength(5);
     expect(screen.queryByRole("link", { name: /Algorithm Study Club/ })).toBeNull();

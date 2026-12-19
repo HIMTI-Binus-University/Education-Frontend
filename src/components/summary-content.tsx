@@ -76,6 +76,7 @@ const ReaderImage = Image.extend({
   addAttributes() {
     return {
       ...this.parent?.(),
+      height: { default: null, rendered: false },
       width: {
         default: null,
         renderHTML: ({ width }) => {

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, LoaderCircle } from "lucide-react";
 import { useEducationData, type EducationData } from "../api/education/queries";
 
 export default function DataBoundary({
@@ -12,7 +12,7 @@ export default function DataBoundary({
   if (query.isPending)
     return (
       <div className="page-content app-loading" role="status" aria-busy="true">
-        <img src="/logo-himti.png" width="72" height="72" alt="" />
+        <LoaderCircle size={32} aria-hidden="true" />
         <span>Loading academic resources…</span>
       </div>
     );
@@ -22,7 +22,7 @@ export default function DataBoundary({
         <div className="empty-state panel" role="alert">
           <AlertCircle size={32} aria-hidden="true" />
           <h1>Resources could not be loaded</h1>
-          <p>Please try again. Your filters will stay in place.</p>
+          <p>Check your connection and try again. Your filters will stay in place.</p>
           <button
             className="button primary"
             onClick={() => void query.refetch()}
