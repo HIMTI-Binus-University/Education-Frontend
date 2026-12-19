@@ -44,7 +44,6 @@ export interface Course {
   id: string;
   name: string;
   code: string;
-  semester: number;
   icon?: CourseIconName | null;
   description: string;
 }
@@ -85,15 +84,33 @@ export interface Announcement {
   link: string;
 }
 
-export type CourseBadge = "Lecturer video" | "Study club" | "Notes only";
+export const courseBadges = ["Lecturer video", "Study club", "Notes only"] as const;
+export type CourseBadge = (typeof courseBadges)[number];
+
+interface CourseResources {
+  summaries: SummaryMetadata[];
+  events: AcademicEvent[];
+  videos?: CourseVideo[];
+}
+
+export function courseMetadata(course: Course, data: CourseResources) {
+  const count = (items: { courseId: string }[]) => items.filter(item => item.courseId === course.id).length;
+  const summaries = count(data.summaries);
+  const events = data.events.filter(event => event.courseId === course.id);
+  const sessions = events.length;
+  const videos = count(data.videos ?? []) + events.filter(event => youtubeEmbedUrl(event.recordingUrl)).length;
+  return [
+    course.code,
+    summaries && `${summaries} ${summaries === 1 ? "summary" : "summaries"}`,
+    videos && `${videos} video${videos === 1 ? "" : "s"}`,
+    sessions && `${sessions} session${sessions === 1 ? "" : "s"}`,
+    !summaries && !videos && !sessions && "No resources yet",
+  ].filter(Boolean).join(" · ");
+}
 
 export function resolveCourseBadge(
   courseId: string,
-  data: {
-    summaries: SummaryMetadata[];
-    events: AcademicEvent[];
-    videos?: CourseVideo[];
-  },
+  data: CourseResources,
 ): CourseBadge | null {
   const courseVideos = (data.videos ?? []).filter((v) => v.courseId === courseId);
   const courseEvents = data.events.filter((e) => e.courseId === courseId);
@@ -124,7 +141,6 @@ export interface SummaryMetadata {
   title: string;
   courseId: string;
   academicPeriod: string;
-  semester: number;
   examType: "Mid Exam" | "Final Exam";
   contributors: Contributor[];
 }

@@ -280,7 +280,7 @@ export default function WatchField({ items, sceneId, search, status, focusId }: 
         {status && <div className="watch-status" role="status">{status}</div>}
       </motion.div>
       <div className="bubble-instructions">
-        <p id="bubble-help"><Move size={16} aria-hidden="true" /> {search ? "Search any semester, or tap Back." : "Drag in any direction to browse courses."}</p>
+        <p id="bubble-help"><Move size={16} aria-hidden="true" /> {search ? "Search courses, or tap Back." : "Drag in any direction to browse courses."}</p>
         {!search && <button className="bubble-reset" onClick={reset} disabled={!panned}><RotateCcw size={15} aria-hidden="true" /> Recenter</button>}
       </div>
     </>

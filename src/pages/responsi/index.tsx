@@ -30,16 +30,13 @@ export default function SummariesPage() {
   const [params, setParams] = useSearchParams();
   const search = params.get("q") ?? "";
   const course = params.get("course") ?? "";
-  const semester = params.get("semester") ?? "";
   return (
     <DataBoundary>
       {(data) => {
-        const results = findSummaries(data.summaries, search, course).filter(
-          (item) => !semester || String(item.semester) === semester,
-        );
+        const results = findSummaries(data.summaries, search, course);
         const matchingCourses = search.trim()
           ? findCourses(data.courses, search).filter(
-              (item) => (!course || item.id === course) && (!semester || String(item.semester) === semester),
+              (item) => !course || item.id === course,
             )
           : [];
         const showMaterials = Boolean(search.trim() || course);
@@ -62,15 +59,6 @@ export default function SummariesPage() {
               </p>
             </div>
             <div className="filter-bar">
-              <label className="select-field">
-                <span className="sr-only">Filter summaries by semester</span>
-                <select value={semester} onChange={(event) => update("semester", event.target.value)}>
-                  <option value="">All semesters</option>
-                  {[...new Set(data.courses.map((item) => item.semester))].sort((a, b) => a - b).map((value) => (
-                    <option key={value} value={value}>Semester {value}</option>
-                  ))}
-                </select>
-              </label>
               <div className="search-field">
                 <Search size={20} aria-hidden="true" />
                 <label htmlFor="summary-search" className="sr-only">
@@ -115,7 +103,7 @@ export default function SummariesPage() {
             {matchingCourses.length > 0 && (
               <div className="course-grid directory-grid search-course-results">
                 {matchingCourses.map((item) => (
-                  <CourseCard key={item.id} course={item} />
+                  <CourseCard key={item.id} course={item} data={data} />
                 ))}
               </div>
             )}
@@ -123,7 +111,7 @@ export default function SummariesPage() {
               showMaterials ? (
                 <SummaryList summaries={results} courses={data.courses} />
               ) : (
-                <SummaryCourses summaries={results} courses={data.courses} />
+                <SummaryCourses data={data} />
               )
             ) : matchingCourses.length ? null : (
               <EmptyState
@@ -227,7 +215,7 @@ export function ReaderPage() {
                   </span>
                   <span>
                     <GraduationCap size={18} />
-                    Semester {summary.semester}
+                    {course?.code}
                   </span>
                 </div>
                 <div className="reader-contributors" aria-label="Contributors">

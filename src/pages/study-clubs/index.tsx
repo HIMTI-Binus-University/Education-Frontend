@@ -45,7 +45,6 @@ export default function SchedulePage() {
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const type = params.get("type") ?? "";
   const courseId = params.get("course") ?? "";
-  const semester = params.get("semester") ?? "";
   const monthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
   const offset = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7;
   const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
@@ -77,9 +76,6 @@ export default function SchedulePage() {
         for (const event of chronological) {
           if (type && event.type !== type) continue;
           if (courseId && event.courseId !== courseId) continue;
-          if (semester && !data.courses.some((course) =>
-            course.id === event.courseId && String(course.semester) === semester
-          )) continue;
           const key = eventDateKey(event.startsAt);
           if (!key.startsWith(monthKey)) continue;
           const day = Number(key.slice(8));
@@ -115,15 +111,6 @@ export default function SchedulePage() {
                   </button>
                 ))}
               </div>
-              <label className="select-field">
-                <span className="sr-only">Filter events by semester</span>
-                <select value={semester} onChange={(event) => update("semester", event.target.value)}>
-                  <option value="">All semesters</option>
-                  {[...new Set(data.courses.map((course) => course.semester))].sort((a, b) => a - b).map((value) => (
-                    <option key={value} value={value}>Semester {value}</option>
-                  ))}
-                </select>
-              </label>
               <label className="select-field">
                 <span className="sr-only">Filter events by course</span>
                 <select

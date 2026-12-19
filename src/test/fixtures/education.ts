@@ -6,7 +6,6 @@ export const courses: Course[] = [
     id: "algorithm",
     name: "Algorithm & Programming",
     code: "ALGO",
-    semester: 1,
     icon: "CodeXml",
     description:
       "Build a foundation in problem-solving, algorithms, and programming.",
@@ -15,7 +14,6 @@ export const courses: Course[] = [
     id: "database",
     name: "Database Systems",
     code: "DB",
-    semester: 3,
     icon: "Database",
     description: "Understand data modelling, relational databases, and SQL.",
   },
@@ -23,7 +21,6 @@ export const courses: Course[] = [
     id: "calculus",
     name: "Calculus",
     code: "CALC",
-    semester: 1,
     icon: "Sigma",
     description:
       "Work through limits, derivatives, and integrals, one concept at a time.",
@@ -32,7 +29,6 @@ export const courses: Course[] = [
     id: "architecture",
     name: "Computer Architecture",
     code: "ARCH",
-    semester: 3,
     icon: "Cpu",
     description:
       "Learn how processors, memory, and computer systems work together.",
@@ -41,7 +37,6 @@ export const courses: Course[] = [
     id: "networks",
     name: "Computer Networks",
     code: "NET",
-    semester: 5,
     icon: "Network",
     description:
       "Connect the concepts behind protocols, routing, and reliable communication.",
@@ -50,22 +45,21 @@ export const courses: Course[] = [
     id: "operating-systems",
     name: "Operating Systems",
     code: "OS",
-    semester: 3,
     icon: "Terminal",
     description: "Explore processes, concurrency, and resource management.",
   },
-  { id: "discrete-math", name: "Discrete Mathematics", code: "DMATH", semester: 1, icon: "Sigma", description: "Demo course covering logic, sets, graphs, and counting." },
-  { id: "linear-algebra", name: "Linear Algebra", code: "LINALG", semester: 1, icon: "Calculator", description: "Demo course covering vectors, matrices, and linear transformations." },
-  { id: "data-structures", name: "Data Structures", code: "DS", semester: 3, icon: "Braces", description: "Demo course covering lists, trees, hash tables, and algorithm analysis." },
-  { id: "object-oriented", name: "Object-Oriented Programming", code: "OOP", semester: 3, icon: "Code", description: "Demo course covering objects, interfaces, and reusable program design." },
-  { id: "statistics", name: "Probability & Statistics", code: "STAT", semester: 3, icon: "ChartBar", description: "Demo course covering probability, distributions, and statistical inference." },
-  { id: "software-engineering", name: "Software Engineering", code: "SE", semester: 5, icon: "Workflow", description: "Demo course covering requirements, testing, and software delivery." },
-  { id: "web-programming", name: "Web Programming", code: "WEB", semester: 5, icon: "Globe", description: "Demo course covering browser applications, HTTP, and web development." },
-  { id: "human-computer", name: "Human–Computer Interaction", code: "HCI", semester: 5, icon: "Monitor", description: "Demo course covering interface design, usability, and accessibility." },
-  { id: "artificial-intelligence", name: "Artificial Intelligence", code: "AI", semester: 5, icon: "Brain", description: "Demo course covering search, reasoning, and intelligent systems." },
-  { id: "information-security", name: "Information Security", code: "SEC", semester: 5, icon: "Shield", description: "Demo course covering threats, cryptography, and secure systems." },
-  { id: "distributed-systems", name: "Distributed Systems", code: "DIST", semester: 5, icon: "Server", description: "Demo course covering coordination, replication, and fault tolerance." },
-  { id: "computer-graphics", name: "Computer Graphics", code: "CG", semester: 5, icon: "Palette", description: "Demo course covering geometry, rendering, and visual computing." },
+  { id: "discrete-math", name: "Discrete Mathematics", code: "DMATH", icon: "Sigma", description: "Demo course covering logic, sets, graphs, and counting." },
+  { id: "linear-algebra", name: "Linear Algebra", code: "LINALG", icon: "Calculator", description: "Demo course covering vectors, matrices, and linear transformations." },
+  { id: "data-structures", name: "Data Structures", code: "DS", icon: "Braces", description: "Demo course covering lists, trees, hash tables, and algorithm analysis." },
+  { id: "object-oriented", name: "Object-Oriented Programming", code: "OOP", icon: "Code", description: "Demo course covering objects, interfaces, and reusable program design." },
+  { id: "statistics", name: "Probability & Statistics", code: "STAT", icon: "ChartBar", description: "Demo course covering probability, distributions, and statistical inference." },
+  { id: "software-engineering", name: "Software Engineering", code: "SE", icon: "Workflow", description: "Demo course covering requirements, testing, and software delivery." },
+  { id: "web-programming", name: "Web Programming", code: "WEB", icon: "Globe", description: "Demo course covering browser applications, HTTP, and web development." },
+  { id: "human-computer", name: "Human–Computer Interaction", code: "HCI", icon: "Monitor", description: "Demo course covering interface design, usability, and accessibility." },
+  { id: "artificial-intelligence", name: "Artificial Intelligence", code: "AI", icon: "Brain", description: "Demo course covering search, reasoning, and intelligent systems." },
+  { id: "information-security", name: "Information Security", code: "SEC", icon: "Shield", description: "Demo course covering threats, cryptography, and secure systems." },
+  { id: "distributed-systems", name: "Distributed Systems", code: "DIST", icon: "Server", description: "Demo course covering coordination, replication, and fault tolerance." },
+  { id: "computer-graphics", name: "Computer Graphics", code: "CG", icon: "Palette", description: "Demo course covering geometry, rendering, and visual computing." },
 ];
 
 export const summaries: Summary[] = [
@@ -74,7 +68,6 @@ export const summaries: Summary[] = [
     title: "Dynamic Programming",
     courseId: "algorithm",
     academicPeriod: "2026/2027",
-    semester: 1,
     examType: "Mid Exam",
     contributors: [
       {
@@ -89,7 +82,6 @@ export const summaries: Summary[] = [
     title: "Database Normalization",
     courseId: "database",
     academicPeriod: "2026/2027",
-    semester: 3,
     examType: "Mid Exam",
     contributors: [
       {
@@ -104,7 +96,6 @@ export const summaries: Summary[] = [
     title: "Computer Architecture Basics",
     courseId: "architecture",
     academicPeriod: "2026/2027",
-    semester: 3,
     examType: "Mid Exam",
     contributors: [
       {
@@ -119,7 +110,6 @@ export const summaries: Summary[] = [
     title: "Limits & Derivatives",
     courseId: "calculus",
     academicPeriod: "2026/2027",
-    semester: 1,
     examType: "Mid Exam",
     contributors: [
       {

@@ -10,7 +10,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 import { useEducationData } from "../api/education/queries";
-import { findCourses, findSummaries } from "../data/education";
+import { courseMetadata, findCourses, findSummaries } from "../data/education";
 
 function Suggestions({ children }: { children: ReactNode }) {
   const present = useIsPresent();
@@ -33,7 +33,7 @@ export default function HomeSearch() {
           id: `course-${course.id}`,
           title: course.name,
           to: `/courses/${course.id}`,
-          detail: `Course · Semester ${course.semester}`,
+          detail: courseMetadata(course, query.data),
         })),
         ...(search.trim()
           ? findSummaries(query.data.summaries, search, "")
