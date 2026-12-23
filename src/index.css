@@ -122,6 +122,10 @@ svg {
     radial-gradient(ellipse 50% 440px at 100% 120px, #dff1ff99, transparent),
     linear-gradient(#fbfdff, #f7faff 75%, #fbfdff);
 }
+.site-shell:not(.is-home) {
+  display: flex;
+  flex-direction: column;
+}
 .site-header {
   position: sticky;
   z-index: 5;
@@ -221,7 +225,6 @@ svg {
   top: 10px;
 }
 main {
-  min-height: calc(100dvh - 260px);
   outline: none;
 }
 .hero {
@@ -563,7 +566,7 @@ input::placeholder {
   margin-top: 8px;
 }
 .site-footer {
-  margin-top: 0;
+  margin-top: auto;
   border-top: 1px solid var(--line);
   padding: 34px 0 20px;
   background: #ffffff87;
