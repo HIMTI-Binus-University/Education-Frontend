@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 
 const sessionKey = "himti-education-intro-seen";
 
-export default function AppOpening() {
+export default function AppOpening({ onComplete }: { onComplete: () => void }) {
   const overlay = useRef<HTMLDivElement>(null);
   const mark = useRef<HTMLImageElement>(null);
 
@@ -13,9 +13,9 @@ export default function AppOpening() {
       "[data-himti-brand-target]",
     );
     const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    if (!surface || !logo || !target || !logo.animate || media?.matches) return;
+    if (!surface || !logo || !target || !logo.animate || media?.matches) return onComplete();
     try {
-      if (sessionStorage.getItem(sessionKey)) return;
+      if (sessionStorage.getItem(sessionKey)) return onComplete();
     } catch {
       /* Storage restrictions must not block the opening. */
     }
@@ -48,13 +48,17 @@ export default function AppOpening() {
       fade.cancel();
     };
     const reduce = () => {
-      if (media?.matches) dismiss();
+      if (media?.matches) {
+        dismiss();
+        onComplete();
+      }
     };
     media?.addEventListener("change", reduce);
     fade.finished
       .then(() => {
         if (!active) return;
         surface.style.visibility = "hidden";
+        onComplete();
         try {
           sessionStorage.setItem(sessionKey, "1");
         } catch {
@@ -67,7 +71,7 @@ export default function AppOpening() {
       media?.removeEventListener("change", reduce);
       dismiss();
     };
-  }, []);
+  }, [onComplete]);
 
   return (
     <div className="brand-intro" ref={overlay} aria-hidden="true">

@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import AppOpening from "../app-opening";
+import AnnouncementPopup from "../announcement-popup";
 
 const links = [
   { to: "/", label: "Home" },
@@ -29,6 +30,8 @@ function Brand() {
 }
 
 export default function SiteLayout() {
+  const [introDone, setIntroDone] = useState(false);
+  const finishIntro = useCallback(() => setIntroDone(true), []);
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -54,7 +57,8 @@ export default function SiteLayout() {
 
   return (
     <div className={`site-shell${isHome ? " is-home" : ""}`}>
-      <AppOpening />
+      <AppOpening onComplete={finishIntro} />
+      {introDone && <AnnouncementPopup />}
       <a className="skip-link" href="#main">
         Skip to content
       </a>

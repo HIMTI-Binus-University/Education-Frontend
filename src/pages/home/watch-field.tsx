@@ -86,7 +86,7 @@ function WatchBubble({ item, position, origin, faded = false, size, bounds, panX
           {content}
         </Link>
       ) : (
-        <button ref={(node) => { control.current = node; }} className="learning-bubble" aria-label={item.label} aria-pressed={item.id.startsWith("course-") ? Boolean(item.selected) : undefined} data-mode={item.id} onPointerDown={(event) => {
+        <button ref={(node) => { control.current = node; }} className="learning-bubble" aria-label={item.label} title={item.label} aria-pressed={item.id.startsWith("course-") ? Boolean(item.selected) : undefined} data-mode={item.id} onPointerDown={(event) => {
           // Blurring Search would collapse its list and move Back before pointerup.
           if (fixed && item.id === "back") event.preventDefault();
         }} onClick={item.onClick} onFocus={centerOnFocus}>

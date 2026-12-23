@@ -22,11 +22,13 @@ describe("public education API", () => {
     const full = parseCatalog({
       courses: [courses[0]],
       summaries: [],
-      events: [{ ...events[0], lecturer: "Dr. Budi" }],
+      regions: [{ id: "bandung", name: "Bandung" }],
+      events: [{ ...events[0], lecturer: "Dr. Budi", regionId: "bandung" }],
       videos: [{ id: "v1", title: "DP Intro", courseId: courses[0].id, tutor: "Kak Andi", youtubeVideoId: "abcdefghijk", youtubeUrl: "https://youtu.be/abcdefghijk" }],
       announcement: { text: "Mid Exam Responsi is open!", link: "https://himti.or.id/responsi" },
     });
     expect(full.events[0].lecturer).toBe("Dr. Budi");
+    expect(full.events[0].regionId).toBe(full.regions[0].id);
     expect(full.videos).toHaveLength(1);
     expect(full.videos[0].tutor).toBe("Kak Andi");
     expect(full.announcement).toEqual({ text: "Mid Exam Responsi is open!", link: "https://himti.or.id/responsi" });
@@ -34,7 +36,7 @@ describe("public education API", () => {
   it("requests only public metadata and never falls back to fixtures", async () => {
     const fetch = vi.fn().mockResolvedValue(json({ courses: [], summaries: [], events: [], videos: [], announcement: null }));
     vi.stubGlobal("fetch", fetch);
-    expect(await fetchCatalog(signal())).toEqual({ courses: [], summaries: [], events: [], videos: [], announcement: null });
+    expect(await fetchCatalog(signal())).toEqual({ courses: [], summaries: [], events: [], regions: [], videos: [], announcement: null });
     expect(fetch).toHaveBeenCalledWith("/api/public/catalog", expect.objectContaining({ credentials: "omit", headers: { Accept: "application/json" }, signal: expect.any(AbortSignal) }));
     fetch.mockResolvedValueOnce(json({}, 503));
     await expect(fetchCatalog(signal())).rejects.toMatchObject({ status: 503 });

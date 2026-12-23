@@ -32,8 +32,13 @@ export async function downloadSummary(course: string, title: string) {
   paper.setAttribute("aria-hidden", "true");
   const heading = document.createElement("h1");
   heading.textContent = course + " · " + title;
+  const logo = new Image();
+  logo.src = "/logo-himti.png";
+  logo.alt = "HIMTI";
+  const header = document.createElement("header");
+  header.append(logo, heading);
   const content = reader.cloneNode(true) as HTMLElement;
-  paper.append(heading, content);
+  paper.append(header, content);
   const images = Array.from(
     content.querySelectorAll<HTMLImageElement>("img[src]"),
   );
@@ -43,7 +48,7 @@ export async function downloadSummary(course: string, title: string) {
   }
   document.body.append(paper);
   try {
-    await Promise.all(images.map((image) => image.decode()));
+    await Promise.all([logo, ...images].map((image) => image.decode()));
     await document.fonts.ready;
     const pdf = new jsPDF({ unit: "pt", format: "a4", compress: true });
     const width = pdf.internal.pageSize.getWidth() - 72;

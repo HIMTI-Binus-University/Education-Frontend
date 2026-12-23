@@ -22,6 +22,7 @@ function mount(
     events: typeof events;
     summaries: typeof summaries;
     videos?: CourseVideo[];
+    regions?: { id: string; name: string }[];
     announcement?: Announcement | null;
   } = { courses, events, summaries, videos: [], announcement: null },
 ) {
@@ -29,6 +30,7 @@ function mount(
     defaultOptions: { queries: { retry: false } },
   });
   client.setQueryData(educationKey, {
+    regions: [],
     videos: [],
     announcement: null,
     ...data,
@@ -74,12 +76,46 @@ describe("public Education Site", () => {
     }));
     mount("/study-clubs?month=2026-11", { courses, summaries, events: [...busy, ...events] });
     const day = screen.getByRole("button", { name: "1 November 2026, 5 sessions" });
-    expect(within(day).getAllByText(/Workshop/)).toHaveLength(3);
+    expect(within(day).getAllByText(/Workshop/)).toHaveLength(2);
     expect(within(day).getByText("00:00")).toBeInTheDocument();
     expect(within(day).queryByText("00:04")).toBeNull();
-    await user.click(within(day).getByText("+2 more"));
-    expect(screen.getAllByRole("link", { name: /Workshop/ })).toHaveLength(5);
+    const month = screen.getByRole("region", { name: "This month's sessions" });
+    expect(within(month).getByRole("heading", { name: "1 November 2026" })).toBeInTheDocument();
+    expect(within(month).getAllByRole("link", { name: /Workshop/ }).map(link => link.getAttribute("href")))
+      .toEqual([4, 3, 2, 1, 0].map(i => `/study-clubs/busy-${i}`));
+    await user.click(within(day).getByText("+3 more"));
+    const selected = screen.getByRole("region", { name: "1 November 2026" });
+    expect(within(selected).getAllByRole("link")).toHaveLength(5);
+    expect(within(selected).queryByText("Nov")).toBeNull();
     expect(screen.queryByRole("link", { name: /Algorithm Study Club/ })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Show month" }));
+    expect(screen.getByRole("link", { name: /Algorithm Study Club/ })).toBeInTheDocument();
+  });
+
+  it("filters campus events by region but keeps online and legacy link-only sessions", async () => {
+    const user = userEvent.setup();
+    mount("/study-clubs?month=2026-11", {
+      courses, summaries,
+      regions: [{ id: "bandung", name: "Bandung" }, { id: "bekasi", name: "Bekasi" }],
+      events: [
+        { ...events[0], regionId: "bandung" },
+        { ...events[1], regionId: "bandung", meetingUrl: "https://meet.example.org/" },
+        { ...events[2], location: "", meetingUrl: "https://meet.example.org/" },
+      ],
+    });
+    const filter = screen.getByRole("combobox", { name: "Filter events by region" });
+    const agenda = within(screen.getByRole("region", { name: "This month's sessions" }));
+    await user.selectOptions(filter, "Bekasi");
+    expect(agenda.getAllByRole("link")).toHaveLength(2);
+    expect(agenda.queryByRole("link", { name: /Database Systems/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "4 November 2026, no sessions" })).toBeInTheDocument();
+    await user.selectOptions(filter, "Bandung");
+    expect(agenda.getAllByRole("link")).toHaveLength(3);
+    await user.click(screen.getByRole("button", { name: "Responsi" }));
+    expect(agenda.getAllByRole("link")).toHaveLength(1);
+    expect(filter).toHaveValue("bandung");
+    await user.click(screen.getByRole("button", { name: "4 November 2026, no sessions" }));
+    expect(screen.getByText("No sessions on the calendar")).toBeInTheDocument();
   });
 
   it("replaces session URLs with site chips and preserves punctuation", () => {
@@ -683,8 +719,14 @@ describe("public Education Site", () => {
     },
   );
 
-  it("renders hero announcement when active and hides it when null", () => {
-    mount("/", {
+  it("does not open a popup without an active announcement", () => {
+    mount();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("opens on direct entry, stays dismissed across navigation and keeps the home banner", async () => {
+    const user = userEvent.setup();
+    mount("/courses", {
       courses,
       summaries,
       events,
@@ -694,6 +736,12 @@ describe("public Education Site", () => {
         link: "https://himti.or.id/responsi",
       },
     });
+    const dialog = screen.getByRole("dialog", { name: "Announcement" });
+    expect(dialog).toHaveTextContent("Mid Exam Responsi registration is open");
+    expect(within(dialog).getByRole("link")).toHaveAttribute("href", "https://himti.or.id/responsi");
+    await user.click(within(dialog).getByRole("button", { name: "Close announcement" }));
+    await user.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByText("Home"));
+    expect(screen.queryByRole("dialog")).toBeNull();
     const banner = screen.getByRole("link", {
       name: /Mid Exam Responsi registration is open/,
     });

@@ -158,6 +158,7 @@ export interface AcademicEvent {
   startsAt: string;
   endsAt: string;
   location: string;
+  regionId?: string | null;
   description: string;
   meetingUrl?: string;
   registrationUrl?: string;
