@@ -85,7 +85,7 @@ The answer should start with `{"courses":[`.
 1. Get the code and its packages:
 
    ```bash
-   git clone https://github.com/HIMTI-Binus-University/Education-Frontend.git
+   git clone -b dev https://github.com/HIMTI-Binus-University/Education-Frontend.git
    cd Education-Frontend
    npm ci
    ```
@@ -107,7 +107,7 @@ No settings file is needed. Stop the site with `Ctrl+C`.
 1. Get the code and start the site:
 
    ```bash
-   git clone https://github.com/HIMTI-Binus-University/Education-Frontend.git
+   git clone -b dev https://github.com/HIMTI-Binus-University/Education-Frontend.git
    cd Education-Frontend
    docker compose up --build -d
    ```
@@ -204,7 +204,7 @@ More to read: [the API contract](API-CONTRACT.md) (in Indonesian),
 
 ## Branches and releases
 
-Work on your own branch and open a pull request into `dev`.
+Start your own branch from `dev` and open a pull request into `dev`.
 
 | Push to | Deploys to | Uses the backend at |
 | --- | --- | --- |
@@ -226,7 +226,7 @@ To undo a release, revert the change and push again. Server setup is in
 | **Resources could not be loaded** | Open http://localhost:8000/api/public/catalog. If it does not load, start the backend. If it does, the answer may not match what this version expects: update both repos |
 | The same message, only with Docker on Linux | `host.docker.internal` exists only in Docker Desktop. Use the quick start without Docker |
 | **No courses available yet** | The backend has no courses. Add its starting data; its README explains how |
-| A summary or session is missing | It must be published, or marked public for a session. See [Signing in locally](#signing-in-locally) |
+| A course, summary, session or video is missing | A course must be active and have a code. Summaries and videos must be published, and sessions marked public. See [Signing in locally](#signing-in-locally) |
 | A CORS error in the browser | `VITE_PUBLIC_API_BASE_URL` points straight at a backend. Locally keep `/api/public` and use `PUBLIC_API_PROXY_TARGET` instead |
 | `Port 3003 is in use, trying another one...` | Something else uses 3003. Stop it, or open the address Vite prints |
 | `port is already allocated` with Docker | Something else uses 3003. Stop it first |

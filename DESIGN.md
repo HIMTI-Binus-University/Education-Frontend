@@ -184,7 +184,7 @@ Primary blue identifies actionable controls, links, focus, and selection. Its da
 
 Home uses white/primary for Search and Back, alternating primary/navy course buttons, and a navy selected-course identity. Both Materi Responsi and Study Club resource links use primary/white. Launcher-outline bounds white circles without adding another accent.
 
-The native semester select filters visible courses, not a navigation stage. Launcher-hover-outline is a decorative hover boundary; launcher-search-outline bounds the morphed input. Neither introduces a new text color.
+Home no longer has a semester filter and courses have no semester; mentions of either in this file are historical. Launcher-hover-outline is a decorative hover boundary; launcher-search-outline bounds the morphed input. Neither introduces a new text color.
 
 ### Neutral
 Ink carries headings and control text; muted carries supporting context. Surface and background separate white panels from the cool page. Line supplies restrained boundaries; pale and nav-active identify selected or supporting areas. The source also uses soft blue gradients behind the page and icon tiles to reproduce the reference, not a decorative grid.

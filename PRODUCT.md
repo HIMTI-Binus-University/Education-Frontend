@@ -1,6 +1,6 @@
 # HIMTI Education
 
-Current production data status: no demo records, fallback seeds or preview notices are shipped. Application data comes from the public API; catalog metadata and Reader documents load separately. [API-CONTRACT.md](API-CONTRACT.md) and [README.md](README.md) supersede historical demo/integration notes below. Test fixtures remain isolated from the production import graph. Backend deployment and live integration still require verification.
+Current production data status: no demo records, fallback seeds or preview notices are shipped. Application data comes from the public API; catalog metadata and Reader documents load separately. [API-CONTRACT.md](API-CONTRACT.md) and [README.md](README.md) supersede historical demo/integration notes below. Test fixtures remain isolated from the production import graph.
 
 <!-- impeccable:product-schema 1 -->
 
@@ -28,14 +28,14 @@ These come from the original product requirements.
 - Search covers course names, course codes and summary titles, not the text inside summaries.
 
 ## Scope
-Home, course discovery/detail, summary listing/Reader, Study Club and Responsi schedule/event details, and recordings. Explicitly labeled demo data until public APIs are agreed. Internal Tools, authentication, backend, database, collaboration, and deployment changes are outside this implementation.
+Home, course discovery/detail, summary listing/Reader, Study Club and Responsi schedule/event details, and recordings. Internal Tools, authentication, backend, database, collaboration, and deployment changes are outside this implementation.
 
-Home implements the user-approved course-first revision of the [Motion Apple Watch interaction reference](https://motion.dev/examples/react-apple-watch-home-screen#preview). Root `/` shows centered Search and six demo course buttons. A small native semester select above the field defaults to All semesters and filters visible courses; it is not a navigation stage. Sorted demo semesters 1, 3, and 5 derive from the catalog, including courses without materials, not availability promises. The visible course count is data-derived and explicitly labeled demo. Selecting a course stays on `/`, places its noninteractive identity circle at the center, and surrounds it with Materi Responsi and Study Club links plus circular Back. Only resource links leave Home for `/responsi?course=id&semester=N` or `/study-clubs?type=Study+Club&course=id&semester=N`. Back preserves the filter and restores the course button's focus. Search works across all semesters regardless of the filter; Search Back preserves the filter and restores Search focus. The separate Courses directory is untouched.
+Home implements the user-approved course-first revision of the [Motion Apple Watch interaction reference](https://motion.dev/examples/react-apple-watch-home-screen#preview). Root `/` shows centered Search with a button for every course, including courses without materials, and a count of the courses. Selecting a course stays on `/`, keeps it in place, and shows Responsi and Study Club links next to it. Those links open `/responsi?course=id` and `/study-clubs?type=Study+Club&course=id`. Search covers courses and summary titles; Back returns to the courses and restores Search focus. The separate Courses directory is untouched.
 
 Required behavior includes a smooth Search circle-to-input morph, shared course satellite-to-center continuity, independent circle shrinkage near physical field edges, and a clipped field below the title/description during dragging. Initial visuals stay full-size; compact screens use a taller staggered orbit and intentional page scrolling, not a promise that every option fits the first viewport. Keyboard/resource focus, reduced motion, constrained inertial drag and Recenter remain. Root data states keep Search; an unavailable selected course keeps Back and a clear status. Motion 14.11.1 is retained with no new dependency, asset, or backend; public `motion/react` APIs independently implement the interaction, not gated premium Motion+ source. The latest increment changes no other public page. Preserve the HIMTI shell, Readers, contributors, and recording behavior. Fresh independent review disposition: SHIP, zero material fixes. See `docs/HOME-LAUNCHER.md` for attributed acceptance evidence and limits.
 
 ## Open decisions
-API contracts, current exam selection, archive retention, post-publication editing, public contributor attribution, and named developer ownership remain unconfirmed. Do not invent endpoints or hardcode a retention duration.
+Current exam selection, archive retention, post-publication editing, public contributor attribution, and named developer ownership remain unconfirmed. Do not invent endpoints or hardcode a retention duration.
 
 ## Brand commitments
 HIMTI blue/navy, Plus Jakarta Sans, the existing HIMTI logo, and the user's supplied visual reference. Light surfaces support reading and studying. Keep the academic resource hierarchy; calendar includes both session types.
