@@ -241,28 +241,38 @@ export function SummaryCourses({ data }: { data: EducationData }) {
   );
 }
 
+export function DateTile({ startsAt }: { startsAt: string }) {
+  return (
+    <span className="date-tile">
+      <strong>{eventDay(startsAt)}</strong>
+      <span>{eventMonth(startsAt)}</span>
+    </span>
+  );
+}
+
+export function EventRows({ events, showDate = false }: { events: AcademicEvent[]; showDate?: boolean }) {
+  return events.map((event) => (
+    <Link
+      key={event.id}
+      to={`/study-clubs/${event.id}`}
+      className={`resource-row${event.type === "Responsi" ? " responsi-event" : ""}`}
+    >
+      {showDate && <DateTile startsAt={event.startsAt} />}
+      <div className="row-copy">
+        <h3>{event.title}</h3>
+        <p>
+          <time dateTime={event.startsAt}>{eventTime(event.startsAt)} WIB</time> · {event.location || "Online"}
+        </p>
+      </div>
+      <ChevronRight className="row-chevron" size={18} aria-hidden="true" />
+    </Link>
+  ));
+}
+
 export function EventList({ events }: { events: AcademicEvent[] }) {
   return (
     <div className="panel resource-list event-list">
-      {events.map((event) => (
-        <Link
-          key={event.id}
-          to={`/study-clubs/${event.id}`}
-          className="resource-row"
-        >
-          <span className="date-tile">
-            <strong>{eventDay(event.startsAt)}</strong>
-            <span>{eventMonth(event.startsAt)}</span>
-          </span>
-          <div className="row-copy">
-            <h3>{event.title}</h3>
-            <p>
-              <time dateTime={event.startsAt}>{eventTime(event.startsAt)} WIB</time> · {event.location}
-            </p>
-          </div>
-          <ChevronRight className="row-chevron" size={18} aria-hidden="true" />
-        </Link>
-      ))}
+      <EventRows events={events} showDate />
     </div>
   );
 }

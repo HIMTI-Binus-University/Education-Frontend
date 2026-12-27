@@ -10,6 +10,7 @@ import type {
 import { isCourseIconName } from "../../data/education";
 
 export interface EducationData {
+  regions: { id: string; name: string }[];
   courses: Course[];
   summaries: SummaryMetadata[];
   events: AcademicEvent[];
@@ -62,6 +63,7 @@ function metadata(value: unknown): SummaryMetadata {
 function event(value: unknown): AcademicEvent {
   if (!object(value) || !identifier(value.id) || !text(value.title) || !value.title.trim() || !identifier(value.courseId) || !["Study Club", "Responsi"].includes(String(value.type)) || !text(value.location) || !text(value.description)) return invalid();
   if (value.lecturer !== undefined && value.lecturer !== null && !text(value.lecturer)) return invalid();
+  if (value.regionId != null && !identifier(value.regionId)) return invalid();
   const timestamp = (time: unknown): time is string => text(time) && /(?:Z|[+-]\d{2}:\d{2})$/.test(time) && Number.isFinite(Date.parse(time));
   if (!timestamp(value.startsAt) || !timestamp(value.endsAt) || Date.parse(value.endsAt) <= Date.parse(value.startsAt)) return invalid();
   if (value.quota !== undefined && (!Number.isInteger(value.quota) || Number(value.quota) < 0)) return invalid();
@@ -79,6 +81,7 @@ function event(value: unknown): AcademicEvent {
     startsAt: value.startsAt,
     endsAt: value.endsAt,
     location: value.location,
+    regionId: value.regionId ?? null,
     description: value.description,
     ...links,
     ...(value.quota === undefined ? {} : { quota: Number(value.quota) }),
@@ -122,7 +125,12 @@ function unique(items: { id: string }[]) {
 export function parseCatalog(value: unknown): EducationData {
   if (!object(value) || !Array.isArray(value.courses) || !Array.isArray(value.summaries) || !Array.isArray(value.events)) return invalid();
   if (value.videos !== undefined && !Array.isArray(value.videos)) return invalid();
+  if (value.regions !== undefined && !Array.isArray(value.regions)) return invalid();
   const result: EducationData = {
+    regions: (value.regions ?? []).map((region) => {
+      if (!object(region) || !identifier(region.id) || !text(region.name) || !region.name.trim()) return invalid();
+      return { id: region.id, name: region.name };
+    }),
     courses: value.courses.map(course).sort((a, b) => a.name.localeCompare(b.name, "en")),
     summaries: value.summaries.map(metadata),
     events: value.events.map(event),
@@ -130,6 +138,7 @@ export function parseCatalog(value: unknown): EducationData {
     announcement: announcement(value.announcement),
   };
   unique(result.courses); unique(result.summaries); unique(result.events); unique(result.videos);
+  unique(result.regions);
   if (new Set(result.courses.map(item => item.code.toLowerCase())).size !== result.courses.length) return invalid();
   const courseIds = new Set(result.courses.map(item => item.id));
   if (

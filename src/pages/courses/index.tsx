@@ -1,9 +1,8 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, GraduationCap, Search } from "lucide-react";
+import { ArrowLeft, GraduationCap, Search } from "lucide-react";
 import DataBoundary, { NotFound } from "../../components/data-boundary";
 import { courseBadges, courseMetadata, findCourses, resolveCourseBadge } from "../../data/education";
 import {
-  BookOpen,
   CalendarDays,
   FileText,
   Video,
@@ -189,10 +188,6 @@ export function CoursePage() {
                 />
               </section>
             </div>
-            <Link to="/courses" className="text-link back-directory">
-              <BookOpen size={17} /> Browse other courses{" "}
-              <ArrowRight size={17} />
-            </Link>
           </div>
         );
       }}

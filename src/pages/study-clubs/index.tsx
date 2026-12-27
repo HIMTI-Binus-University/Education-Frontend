@@ -16,11 +16,18 @@ import DataBoundary, { NotFound } from "../../components/data-boundary";
 import {
   Breadcrumb,
   EmptyState,
-  EventList,
+  DateTile,
+  EventRows,
   ExternalAction,
 } from "../../components/resources";
 import { eventDate, eventDateKey, eventTime } from "../../utils/date";
 import { safeExternalUrl, youtubeEmbedUrl, type AcademicEvent } from "../../data/education";
+
+const cellLimit = 2;
+
+// Older link-only sessions have no location. A campus can also supply a meeting URL.
+const isOnline = (event: AcademicEvent) =>
+  !event.location.trim() || /^online\b/i.test(event.location.trim());
 
 const monthLabel = (year: number, month: number) =>
   new Intl.DateTimeFormat("en-GB", {
@@ -45,6 +52,7 @@ export default function SchedulePage() {
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const type = params.get("type") ?? "";
   const courseId = params.get("course") ?? "";
+  const regionId = params.get("region") ?? "";
   const monthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
   const offset = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7;
   const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
@@ -76,13 +84,14 @@ export default function SchedulePage() {
         for (const event of chronological) {
           if (type && event.type !== type) continue;
           if (courseId && event.courseId !== courseId) continue;
+          if (regionId && event.regionId !== regionId && !isOnline(event)) continue;
           const key = eventDateKey(event.startsAt);
           if (!key.startsWith(monthKey)) continue;
           const day = Number(key.slice(8));
           if (!byDay.has(day)) byDay.set(day, []);
           byDay.get(day)!.push(event);
         }
-        const shown = selectedDay ? byDay.get(selectedDay) ?? [] : [...byDay.values()].flat();
+        const selectedSessions = selectedDay ? byDay.get(selectedDay) : undefined;
         return (
           <div className="page-content">
             <Breadcrumb items={[{ label: "Study Clubs & Responsi" }]} />
@@ -111,20 +120,36 @@ export default function SchedulePage() {
                   </button>
                 ))}
               </div>
-              <label className="select-field">
-                <span className="sr-only">Filter events by course</span>
-                <select
-                  value={courseId}
-                  onChange={(event) => update("course", event.target.value)}
-                >
-                  <option value="">All courses</option>
-                  {data.courses.map((course) => (
-                    <option key={course.id} value={course.id}>
-                      {course.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="schedule-filters">
+                <label className="select-field">
+                  <span className="sr-only">Filter events by region</span>
+                  <select
+                    value={regionId}
+                    onChange={(event) => update("region", event.target.value)}
+                    aria-describedby="region-help"
+                  >
+                    <option value="">All regions</option>
+                    {data.regions.map((region) => (
+                      <option key={region.id} value={region.id}>{region.name}</option>
+                    ))}
+                  </select>
+                </label>
+                <span className="sr-only" id="region-help">Online sessions appear in every region.</span>
+                <label className="select-field">
+                  <span className="sr-only">Filter events by course</span>
+                  <select
+                    value={courseId}
+                    onChange={(event) => update("course", event.target.value)}
+                  >
+                    <option value="">All courses</option>
+                    {data.courses.map((course) => (
+                      <option key={course.id} value={course.id}>
+                        {course.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
             </div>
             <div className="schedule-layout">
               <section className="calendar panel" aria-label="Session calendar">
@@ -180,7 +205,7 @@ export default function SchedulePage() {
                           }}
                         >
                           <span>{day}</span>
-                          {sessions.slice(0, 3).map((event) => (
+                          {sessions.slice(0, cellLimit).map((event) => (
                             <span
                               className={`calendar-event ${event.type === "Responsi" ? "responsi-event" : ""}`}
                               key={event.id}
@@ -189,8 +214,8 @@ export default function SchedulePage() {
                               <time dateTime={event.startsAt}>{eventTime(event.startsAt)}</time> {event.title}
                             </span>
                           ))}
-                          {sessions.length > 3 && (
-                            <span className="calendar-more">+{sessions.length - 3} more</span>
+                          {sessions.length > cellLimit && (
+                            <span className="calendar-more">+{sessions.length - cellLimit} more</span>
                           )}
                         </button>
                       );
@@ -231,8 +256,23 @@ export default function SchedulePage() {
                     </button>
                   )}
                 </div>
-                {shown.length ? (
-                  <EventList events={shown} />
+                {selectedSessions ? (
+                  <div className="panel event-list">
+                    <EventRows events={selectedSessions} />
+                  </div>
+                ) : !selectedDay && byDay.size ? (
+                  <div key={params.toString()} className="panel event-list month-agenda">
+                    {Array.from(byDay, ([day, sessions]) => (
+                      <div className="agenda-day" key={day}>
+                        <h3 aria-label={eventDate(sessions[0].startsAt)}>
+                          <DateTile startsAt={sessions[0].startsAt} />
+                        </h3>
+                        <div>
+                          <EventRows events={sessions} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 ) : (
                   <EmptyState
                     icon={CalendarDays}
@@ -357,7 +397,7 @@ export function EventPage() {
                   <div>
                     <MapPin size={20} aria-hidden="true" />
                     <dt>Location</dt>
-                    <dd>{event.location}</dd>
+                    <dd>{event.location || "Online"}</dd>
                   </div>
                   {event.quota !== undefined && (
                     <div>
