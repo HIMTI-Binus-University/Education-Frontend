@@ -1,6 +1,6 @@
 # Kontrak API Publik HIMTI Education
 
-Status: **kontrak frontend siap diimplementasikan backend, bukan bukti bahwa layanan telah tersedia**. Dokumen ini menggantikan usulan endpoint dan seed lama di `todoBackend.md`. Tidak ada data contoh akademik, akun mahasiswa, endpoint tulis, atau autentikasi publik.
+Status: **kontrak frontend siap diimplementasikan backend, bukan bukti bahwa layanan telah tersedia**. Dokumen ini menggantikan usulan endpoint dan seed lama. Tidak ada data contoh akademik, akun mahasiswa, endpoint tulis, atau autentikasi publik.
 
 ## 1. Transport dan konfigurasi
 

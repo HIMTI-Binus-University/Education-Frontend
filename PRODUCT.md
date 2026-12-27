@@ -11,10 +11,21 @@ web
 Computer Science students preparing for Mid and Final Exams. Public visitors discover course summaries, Study Club and Responsi sessions, and event recordings without signing in.
 
 ## Source of truth
-`HIMTI Responsi Web PRD.md`, read in full. The user owns the public Education Site and approved the supplied white-and-blue homepage reference, then authorized implementation.
+The user owns the public Education Site and approved the supplied white-and-blue homepage reference, then authorized implementation.
 
 ## Stack
-Follow the existing local `origin/olan` scaffold: React, TypeScript, Vite, React Router, TanStack Query, Axios, and Tailwind. No branch merge or switch is part of this work.
+Follow the existing local `origin/olan` scaffold: React, TypeScript, Vite, React Router, TanStack Query, and Tailwind. No branch merge or switch is part of this work.
+
+## Product rules
+These come from the original product requirements.
+
+- Every page is public. Student accounts are not part of the product.
+- Each academic period gets its own summary. Older summaries stay separate and are not overwritten.
+- A summary moves through Draft, Review, Published and Archived. Review comes before the first publication.
+- Sessions are created one by one. There are no recurring sessions.
+- Registration happens on an external link. A quota is information only; the site does not count participants.
+- Videos stay on YouTube. The site stores and shows only the link.
+- Search covers course names, course codes and summary titles, not the text inside summaries.
 
 ## Scope
 Home, course discovery/detail, summary listing/Reader, Study Club and Responsi schedule/event details, and recordings. Explicitly labeled demo data until public APIs are agreed. Internal Tools, authentication, backend, database, collaboration, and deployment changes are outside this implementation.
