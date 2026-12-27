@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import {
   EditorContent,
   type JSONContent,
@@ -173,13 +173,6 @@ export default function SummaryContent({ summary }: { summary: Summary }) {
     },
     [summary.id, summary.title, content],
   );
-
-  useEffect(() => {
-    document.title = `${summary.title} | HIMTI Education`;
-    return () => {
-      document.title = "HIMTI Education";
-    };
-  }, [summary.title]);
 
   return editor ? (
     <EditorContent editor={editor} />

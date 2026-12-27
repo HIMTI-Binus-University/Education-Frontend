@@ -7,6 +7,7 @@ import AnnouncementPopup from "../announcement-popup";
 const links = [
   { to: "/", label: "Home" },
   { to: "/courses", label: "Courses" },
+  { to: "/responsi", label: "Responsi" },
   { to: "/study-clubs", label: "Schedule" },
   { to: "/videos", label: "Videos" },
 ];

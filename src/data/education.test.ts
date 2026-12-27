@@ -59,10 +59,19 @@ describe("course content badges", () => {
     expect(
       resolveCourseBadge("database", {
         summaries,
-        events: [{ ...events[1], lecturer: "Prof. Sari" }],
+        events: [{ ...events[1], lecturer: "Prof. Sari", recordingUrl: "https://youtu.be/abcdefghijk" }],
         videos: [],
       }),
     ).toBe("Lecturer video");
+
+    // A lecturer alone does not mean that a recording exists.
+    expect(
+      resolveCourseBadge("database", {
+        summaries,
+        events: [{ ...events[1], lecturer: "Prof. Sari" }],
+        videos: [],
+      }),
+    ).toBe("Study club");
 
     expect(resolveCourseBadge("algorithm", { summaries, events, videos: [] })).toBe("Study club");
     expect(resolveCourseBadge("calculus", { summaries, events, videos: [] })).toBe("Notes only");

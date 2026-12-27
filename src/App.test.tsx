@@ -11,6 +11,7 @@ import {
 } from "./test/fixtures/education";
 import type { Announcement, CourseVideo } from "./data/education";
 import { findSummaries, youtubeEmbedUrl, safeExternalUrl } from "./data/education";
+import { eventDay } from "./utils/date";
 import { educationKey, summaryKey } from "./api/education/queries";
 
 const hourMs = 60 * 60 * 1000;
@@ -792,11 +793,84 @@ describe("public Education Site", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "No sessions scheduled" }),
+      screen.getByRole("heading", { name: "No upcoming sessions" }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("link", { name: /Dynamic Programming/ }),
     ).not.toBeInTheDocument();
+  });
+
+  it("lists only sessions that have not ended under Upcoming sessions, soonest first", () => {
+    const now = Date.now();
+    const at = (start: number, end: number) => ({
+      startsAt: new Date(now + start * hourMs).toISOString(),
+      endsAt: new Date(now + end * hourMs).toISOString(),
+    });
+    mount("/courses/algorithm", {
+      courses, summaries,
+      events: [
+        { ...events[0], id: "later", title: "Later session", ...at(5, 6) },
+        { ...events[0], id: "ended", title: "Ended session", ...at(-3, -2) },
+        { ...events[0], id: "live", title: "Live session", ...at(-1, 1) },
+      ],
+    });
+    const list = screen.getByRole("heading", { name: "Upcoming sessions" }).closest("section")!;
+    expect(within(list).getAllByRole("link").map(link => link.getAttribute("href")))
+      .toEqual(["/study-clubs/live", "/study-clubs/later"]);
+  });
+
+  it("labels an online session and hides an empty description", () => {
+    const startsAt = new Date(Date.now() + hourMs).toISOString();
+    const endsAt = new Date(Date.now() + 2 * hourMs).toISOString();
+    mount("/study-clubs/algorithm-study-club", {
+      courses, summaries, events: [{ ...events[0], startsAt, endsAt, location: " ", description: " " }],
+    });
+    expect(screen.getByText("Location").nextElementSibling).toHaveTextContent(/^Online$/);
+    expect(screen.getByText("Study Club · Online")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "About this session" })).toBeNull();
+    expect(screen.getByRole("heading", { level: 2, name: "Before you join" })).toBeInTheDocument();
+  });
+
+  it("marks today on the current month and counts one session correctly", () => {
+    const today = new Date();
+    mount("/study-clubs", {
+      courses, summaries, events: [{
+        ...events[0], startsAt: today.toISOString(), endsAt: new Date(today.getTime() + hourMs).toISOString(),
+      }],
+    });
+    const day = document.querySelectorAll('.calendar-day[aria-current="date"]');
+    expect(day).toHaveLength(1);
+    expect(day[0]).toHaveAccessibleName(new RegExp(`^${Number(eventDay(today.toISOString()))} .*, 1 session$`));
+  });
+
+  it("does not mark today in another month", () => {
+    mount("/study-clubs?month=1999-01");
+    expect(document.querySelector('[aria-current="date"]')).toBeNull();
+  });
+
+  it.each([
+    ["/courses", "Courses"],
+    ["/responsi", "Responsi"],
+    ["/study-clubs", "Schedule"],
+    ["/videos", "Videos"],
+  ])("uses one name for %s in the menu, breadcrumb and browser tab", (path, name) => {
+    mount(path);
+    expect(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("link", { name }))
+      .toHaveAttribute("href", path);
+    expect(within(screen.getByRole("navigation", { name: "Breadcrumb" })).getByText(name))
+      .toHaveAttribute("aria-current", "page");
+    expect(document.title).toBe(`${name} | HIMTI Education`);
+  });
+
+  it.each([
+    ["/", "HIMTI Education"],
+    ["/courses/algorithm", "Algorithm & Programming | HIMTI Education"],
+    ["/study-clubs/algorithm-study-club", "Algorithm Study Club | HIMTI Education"],
+    ["/responsi/dynamic-programming", "Dynamic Programming | HIMTI Education"],
+    ["/missing", "Page not available | HIMTI Education"],
+  ])("sets the browser tab title on %s", (path, title) => {
+    mount(path);
+    expect(document.title).toBe(title);
   });
 });
 

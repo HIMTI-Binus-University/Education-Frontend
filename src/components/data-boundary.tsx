@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, LoaderCircle } from "lucide-react";
 import { useEducationData, type EducationData } from "../api/education/queries";
+import { usePageTitle } from "../hooks/use-page-title";
 
 export default function DataBoundary({
   children,
@@ -36,6 +37,7 @@ export default function DataBoundary({
 }
 
 export function NotFound({ subject = "Page" }: { subject?: string }) {
+  usePageTitle(`${subject} not available`);
   return (
     <div className="page-content">
       <div className="empty-state panel">

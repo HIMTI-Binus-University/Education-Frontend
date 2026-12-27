@@ -1,5 +1,5 @@
 import { find } from "linkifyjs";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   ChevronLeft,
@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   Video,
   ArrowUpRight,
+  Globe,
 } from "lucide-react";
 import DataBoundary, { NotFound } from "../../components/data-boundary";
 import {
@@ -21,13 +22,10 @@ import {
   ExternalAction,
 } from "../../components/resources";
 import { eventDate, eventDateKey, eventTime } from "../../utils/date";
-import { safeExternalUrl, youtubeEmbedUrl, type AcademicEvent } from "../../data/education";
+import { useNow } from "../../hooks/use-now";
+import { eventLocation, isOnline, safeExternalUrl, youtubeEmbedUrl, type AcademicEvent } from "../../data/education";
 
 const cellLimit = 2;
-
-// Older link-only sessions have no location. A campus can also supply a meeting URL.
-const isOnline = (event: AcademicEvent) =>
-  !event.location.trim() || /^online\b/i.test(event.location.trim());
 
 const monthLabel = (year: number, month: number) =>
   new Intl.DateTimeFormat("en-GB", {
@@ -38,7 +36,7 @@ const monthLabel = (year: number, month: number) =>
 
 export default function SchedulePage() {
   const [params, setParams] = useSearchParams();
-  const today = eventDateKey(new Date().toISOString());
+  const today = eventDateKey(new Date(useNow()).toISOString());
   const parsedMonth = params.get("month");
   const validMonth =
     parsedMonth &&
@@ -94,7 +92,7 @@ export default function SchedulePage() {
         const selectedSessions = selectedDay ? byDay.get(selectedDay) : undefined;
         return (
           <div className="page-content">
-            <Breadcrumb items={[{ label: "Study Clubs & Responsi" }]} />
+            <Breadcrumb items={[{ label: "Schedule" }]} />
             <div className="page-heading">
               <h1>Make time to learn together.</h1>
               <p>
@@ -187,13 +185,15 @@ export default function SchedulePage() {
                     {Array.from({ length: days }, (_, index) => {
                       const day = index + 1;
                       const sessions = byDay.get(day) ?? [];
+                      const isToday = today === `${monthKey}-${String(day).padStart(2, "0")}`;
                       return (
                         <button
                           type="button"
                           key={day}
                           ref={selectedDay === day ? selectedButton : undefined}
-                          className={`calendar-day${selectedDay === day ? " selected" : ""}${sessions.length ? " has-event" : ""}`}
-                          aria-label={`${day} ${monthLabel(year, month)}${sessions.length ? `, ${sessions.length} sessions` : ", no sessions"}`}
+                          className={`calendar-day${selectedDay === day ? " selected" : ""}${sessions.length ? " has-event" : ""}${isToday ? " is-today" : ""}`}
+                          aria-current={isToday ? "date" : undefined}
+                          aria-label={`${day} ${monthLabel(year, month)}${sessions.length ? `, ${sessions.length} ${sessions.length === 1 ? "session" : "sessions"}` : ", no sessions"}`}
                           aria-controls="session-agenda"
                           aria-pressed={selectedDay === day}
                           onClick={() => {
@@ -209,7 +209,7 @@ export default function SchedulePage() {
                             <span
                               className={`calendar-event ${event.type === "Responsi" ? "responsi-event" : ""}`}
                               key={event.id}
-                              title={`${eventTime(event.startsAt)} WIB · ${event.title} · ${event.location}`}
+                              title={`${eventTime(event.startsAt)} WIB · ${event.title} · ${eventLocation(event)}`}
                             >
                               <time dateTime={event.startsAt}>{eventTime(event.startsAt)}</time> {event.title}
                             </span>
@@ -223,6 +223,12 @@ export default function SchedulePage() {
                   </div>
                 </div>
                 <div className="calendar-legend">
+                  {today.startsWith(monthKey) && (
+                    <span>
+                      <i className="today-dot" />
+                      Today
+                    </span>
+                  )}
                   <span>
                     <i />
                     Study Club
@@ -322,12 +328,7 @@ function SessionDescription({ text }: { text: string }) {
 
 export function EventPage() {
   const { eventId } = useParams();
-  const [now, setNow] = useState(Date.now);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 15_000);
-    return () => window.clearInterval(timer);
-  }, []);
+  const now = useNow();
 
   return (
     <DataBoundary>
@@ -336,6 +337,8 @@ export function EventPage() {
         if (!event) return <NotFound subject="Event" />;
         const course = data.courses.find((item) => item.id === event.courseId);
         const hasEnded = Date.parse(event.endsAt) <= now;
+        const hasDescription = Boolean(event.description.trim());
+        const LocationIcon = isOnline(event) ? Globe : MapPin;
         return (
           <div className="page-content event-page">
             <Breadcrumb
@@ -352,7 +355,10 @@ export function EventPage() {
               Back to schedule
             </Link>
             <header className="page-heading">
-              <p className="context-label">{event.type}</p>
+              <p className="context-label">
+                {event.type}
+                {isOnline(event) && " · Online"}
+              </p>
               <h1>{event.title}</h1>
               <Link className="text-link" to={`/courses/${event.courseId}`}>
                 {course?.name}
@@ -361,11 +367,11 @@ export function EventPage() {
             </header>
             <div className="event-detail-layout">
               <section className="panel event-description">
-                <h2>About this session</h2>
-                <SessionDescription text={event.description} />
+                <h2>{hasDescription ? "About this session" : hasEnded ? "Course materials" : "Before you join"}</h2>
+                {hasDescription && <SessionDescription text={event.description} />}
                 {!hasEnded && (
                   <>
-                    <h3>Before you join</h3>
+                    {hasDescription && <h3>Before you join</h3>}
                     <p>
                       Revisit the course summaries and bring the questions you
                       would like to discuss.
@@ -392,12 +398,14 @@ export function EventPage() {
                     <dt>Time</dt>
                     <dd>
                       {eventTime(event.startsAt)}–{eventTime(event.endsAt)} WIB
+                      {eventDateKey(event.endsAt) !== eventDateKey(event.startsAt) &&
+                        `, ends ${eventDate(event.endsAt)}`}
                     </dd>
                   </div>
                   <div>
-                    <MapPin size={20} aria-hidden="true" />
+                    <LocationIcon size={20} aria-hidden="true" />
                     <dt>Location</dt>
-                    <dd>{event.location || "Online"}</dd>
+                    <dd>{eventLocation(event)}</dd>
                   </div>
                   {event.quota !== undefined && (
                     <div>
@@ -426,7 +434,7 @@ export function EventPage() {
                       <ExternalAction url={event.meetingUrl}>
                         Join meeting
                       </ExternalAction>
-                    ) : (
+                    ) : isOnline(event) && (
                       <p className="helper-copy">
                         Meeting link isn’t available yet.
                       </p>
