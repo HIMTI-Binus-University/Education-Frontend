@@ -10,16 +10,91 @@ export function pdfName(course: string, title: string) {
   return `${clean(course)} - ${clean(title)}.pdf`;
 }
 
-export function pageEnd(
-  top: number,
-  limit: number,
-  blocks: { top: number; bottom: number }[],
-) {
-  const crossing = blocks.find(
-    (block) =>
-      Math.floor(block.top) > top && block.top < limit && block.bottom > limit,
+export interface Block {
+  top: number;
+  bottom: number;
+  /** Kept whole only when the page stays mostly full; its rows or lines can split. */
+  soft?: boolean;
+}
+
+const minimumFill = 0.75;
+const minimumLastPage = 0.2;
+
+export function pageEnd(top: number, height: number, blocks: Block[]) {
+  let end = top + height;
+  // Moving up can land inside another block, so repeat until none is crossed.
+  for (;;) {
+    const crossing = blocks.find(
+      (block) =>
+        // One pixel of tolerance: positions are fractional, breaks are not.
+        block.top < end - 1 &&
+        block.bottom > end + 1 &&
+        Math.floor(block.top) > top &&
+        block.bottom - block.top <= height &&
+        (!block.soft || block.top - top >= height * minimumFill),
+    );
+    if (!crossing) return end;
+    end = Math.floor(crossing.top);
+  }
+}
+
+export function pageBreaks(bottom: number, height: number, blocks: Block[]) {
+  const ends: number[] = [];
+  let top = 0;
+  while (bottom - top > height) {
+    top = pageEnd(top, height, blocks);
+    ends.push(top);
+  }
+  return [...ends, bottom];
+}
+
+// Print slightly smaller when only a few lines would spill onto the last page.
+export function pageLayout(bottom: number, height: number, blocks: Block[]) {
+  const layouts = [1, 0.97, 0.94, 0.91].map((scale) => {
+    const pageHeight = Math.floor(height / scale);
+    const breaks = pageBreaks(bottom, pageHeight, blocks);
+    const last = bottom - (breaks[breaks.length - 2] ?? 0);
+    const even = breaks.length === 1 || last >= pageHeight * minimumLastPage;
+    return { scale, breaks, even };
+  });
+  return layouts.find((layout) => layout.even) ?? layouts[0];
+}
+
+function measureBlocks(content: HTMLElement, origin: number): Block[] {
+  const all = (selector: string) => [
+    ...content.querySelectorAll<HTMLElement>(selector),
+  ];
+  const box = (rect: DOMRect) => ({
+    top: rect.top - origin,
+    bottom: rect.bottom - origin,
+  });
+  const whole = all("img, hr, tr, .katex, [data-type$='-math']").map((node) =>
+    box(node.getBoundingClientRect()),
   );
-  return crossing ? Math.floor(crossing.top) : limit;
+  const soft = all("p, pre, table, blockquote").map((node) => ({
+    ...box(node.getBoundingClientRect()),
+    soft: true,
+  }));
+  // A break right before the next block would leave these alone on the page.
+  const joined = all("h2, h3, tr:has(> th):first-child").flatMap((node) => {
+    const next = node.nextElementSibling;
+    if (!next) return [];
+    const { top } = box(node.getBoundingClientRect());
+    return [{ top, bottom: box(next.getBoundingClientRect()).top + 2 }];
+  });
+  const lines: Block[] = [];
+  const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  while (walker.nextNode()) {
+    if (walker.currentNode.parentElement?.closest(".katex")) continue;
+    range.selectNodeContents(walker.currentNode);
+    for (const rect of range.getClientRects()) {
+      // Two pixels keep inline code backgrounds and underlines with their line.
+      if (rect.width)
+        lines.push({ top: rect.top - origin - 2, bottom: rect.bottom - origin + 2 });
+    }
+  }
+  return [...whole, ...soft, ...joined, ...lines];
 }
 
 export async function downloadSummary(course: string, title: string) {
@@ -55,19 +130,16 @@ export async function downloadSummary(course: string, title: string) {
     const ratio = width / paper.offsetWidth;
     const height = Math.floor((pdf.internal.pageSize.getHeight() - 72) / ratio);
     const origin = paper.getBoundingClientRect().top;
-    const blocks = [...content.querySelectorAll(":scope > *, tr, li")].map(
-      (node) => {
-        const rect = node.getBoundingClientRect();
-        return { top: rect.top - origin, bottom: rect.bottom - origin };
-      },
+    const bottom = Math.ceil(content.getBoundingClientRect().bottom - origin);
+    const { scale, breaks } = pageLayout(
+      bottom,
+      height,
+      measureBlocks(content, origin),
     );
+    const left = 36 + (width * (1 - scale)) / 2;
+    let top = 0;
     // Render one page at a time to stay below mobile canvas limits.
-    for (let top = 0; top < paper.scrollHeight;) {
-      const end = pageEnd(
-        top,
-        Math.min(top + height, paper.scrollHeight),
-        blocks,
-      );
+    for (const end of breaks) {
       const canvas = await html2canvas(paper, {
         y: top,
         height: end - top,
@@ -78,7 +150,7 @@ export async function downloadSummary(course: string, title: string) {
         backgroundColor: "#fff",
       });
       if (top) pdf.addPage();
-      pdf.addImage(canvas, "JPEG", 36, 36, width, (end - top) * ratio);
+      pdf.addImage(canvas, "JPEG", left, 36, width * scale, (end - top) * ratio * scale);
       canvas.width = canvas.height = 0;
       top = end;
     }

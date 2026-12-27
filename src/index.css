@@ -2672,8 +2672,26 @@ html:has(.announcement-popup[open]) {
   line-height: 1.3;
 }
 .pdf-paper img {
-  max-height: 980px;
+  /* Leaves room on one page for the image and its heading. */
+  max-height: 900px;
   object-fit: contain;
+}
+/* The PDF renderer draws native bullets against the text. */
+.pdf-paper ul {
+  list-style: none;
+}
+.pdf-paper ul > li {
+  position: relative;
+}
+.pdf-paper ul > li::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 0.75em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
 }
 .pdf-paper pre, .pdf-paper pre code {
   white-space: pre-wrap;
