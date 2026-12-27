@@ -186,10 +186,10 @@ export function ReaderPage() {
           <div className="page-content reader-page">
             <Breadcrumb
               items={[
-                { label: "Courses", to: "/courses" },
+                { label: "Responsi", to: "/responsi" },
                 {
                   label: course?.name ?? "Course",
-                  to: `/courses/${summary.courseId}`,
+                  to: `/responsi?course=${summary.courseId}`,
                 },
                 { label: summary.title },
               ]}

@@ -1,5 +1,6 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, GraduationCap, Search } from "lucide-react";
+import { useNow } from "../../hooks/use-now";
 import DataBoundary, { NotFound } from "../../components/data-boundary";
 import { courseBadges, courseMetadata, findCourses, resolveCourseBadge } from "../../data/education";
 import {
@@ -110,6 +111,7 @@ export default function CoursesPage() {
 
 export function CoursePage() {
   const { courseId } = useParams();
+  const now = useNow();
   return (
     <DataBoundary>
       {(data) => {
@@ -121,6 +123,9 @@ export function CoursePage() {
         const events = data.events.filter(
           (event) => event.courseId === course.id,
         );
+        const upcoming = events
+          .filter((event) => Date.parse(event.endsAt) > now)
+          .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
         const videos = (data.videos ?? []).filter(
           (video) => video.courseId === course.id,
         );
@@ -141,7 +146,7 @@ export function CoursePage() {
               <CourseIcon course={course} />
               <div>
                 <h1>{course.name}</h1>
-                <p>{course.description}</p>
+                {course.description.trim() && <p>{course.description}</p>}
                 <div className="reader-meta course-meta">
                   <span>
                     <GraduationCap size={18} />
@@ -171,10 +176,10 @@ export function CoursePage() {
             <div className="home-bottom-grid">
               <section id="sessions">
                 <SectionHeading icon={CalendarDays} title="Upcoming sessions" />
-                {events.length ? (
-                  <EventList events={events} />
+                {upcoming.length ? (
+                  <EventList events={upcoming} />
                 ) : (
-                  <EmptyState icon={CalendarDays} title="No sessions scheduled">
+                  <EmptyState icon={CalendarDays} title="No upcoming sessions">
                     New Study Club and Responsi sessions will appear here.
                   </EmptyState>
                 )}

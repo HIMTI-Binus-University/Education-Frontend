@@ -45,6 +45,7 @@ import {
   youtubeEmbedUrl,
   resolveCourseIcon,
   courseMetadata,
+  eventLocation,
   resolveCourseBadge,
   type CourseBadge,
   type CourseIconName,
@@ -53,6 +54,7 @@ import {
   type SummaryMetadata,
   type AcademicEvent,
 } from "../data/education";
+import { usePageTitle } from "../hooks/use-page-title";
 import { eventDay, eventMonth, eventTime } from "../utils/date";
 
 const courseIcons: Record<CourseIconName, LucideIcon> = {
@@ -174,7 +176,7 @@ export function CourseCard({
       <CourseIcon course={course} />
       <div>
         <h3>{course.name}</h3>
-        {detailed && <p>{course.description}</p>}
+        {detailed && course.description.trim() && <p>{course.description}</p>}
         <div className="course-card-meta">
           <span className="course-resources">{courseMetadata(course, data)}</span>
           <CourseBadgePill badge={resolveCourseBadge(course.id, data)} />
@@ -261,7 +263,7 @@ export function EventRows({ events, showDate = false }: { events: AcademicEvent[
       <div className="row-copy">
         <h3>{event.title}</h3>
         <p>
-          <time dateTime={event.startsAt}>{eventTime(event.startsAt)} WIB</time> · {event.location || "Online"}
+          <time dateTime={event.startsAt}>{eventTime(event.startsAt)} WIB</time> · {eventLocation(event)}
         </p>
       </div>
       <ChevronRight className="row-chevron" size={18} aria-hidden="true" />
@@ -366,6 +368,7 @@ export function Breadcrumb({
 }: {
   items: { label: string; to?: string }[];
 }) {
+  usePageTitle(items[items.length - 1].label);
   return (
     <nav aria-label="Breadcrumb" className="breadcrumb">
       <ol>

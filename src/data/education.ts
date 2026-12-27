@@ -118,7 +118,7 @@ export function resolveCourseBadge(
 
   if (
     courseVideos.some((v) => Boolean(v.tutor?.trim())) ||
-    courseEvents.some((e) => Boolean(e.lecturer?.trim()))
+    courseEvents.some((e) => Boolean(e.lecturer?.trim() && youtubeEmbedUrl(e.recordingUrl)))
   ) {
     return "Lecturer video";
   }
@@ -165,6 +165,10 @@ export interface AcademicEvent {
   quota?: number;
   recordingUrl?: string;
 }
+
+// Older link-only sessions have no location. A campus can also supply a meeting URL.
+export const eventLocation = (event: AcademicEvent) => event.location.trim() || "Online";
+export const isOnline = (event: AcademicEvent) => /^online\b/i.test(eventLocation(event));
 
 export function findSummaries<T extends SummaryMetadata>(items: T[], search: string, courseId: string) {
   const term = search.trim().toLocaleLowerCase();

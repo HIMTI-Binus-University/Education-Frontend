@@ -5,6 +5,10 @@ import { Breadcrumb, EmptyState } from "../../components/resources";
 import { eventDate } from "../../utils/date";
 import { youtubeEmbedUrl } from "../../data/education";
 
+// The player sits above the list, so choosing a lower card must bring it into view.
+const showPlayer = (player: HTMLElement | null) =>
+  player?.scrollIntoView?.({ block: "nearest" });
+
 export default function VideosPage() {
   const [params, setParams] = useSearchParams();
   const courseId = params.get("course") ?? "";
@@ -65,7 +69,7 @@ export default function VideosPage() {
               </label>
             </div>
             {selectedVideo && (
-              <section className="recording-player panel">
+              <section key={selectedVideo.id} ref={showPlayer} className="recording-player panel">
                 <iframe
                   src={`https://www.youtube-nocookie.com/embed/${selectedVideo.youtubeVideoId}`}
                   title={`${selectedVideo.title} video`}
@@ -95,7 +99,7 @@ export default function VideosPage() {
               </section>
             )}
             {selectedEvent && (
-              <section className="recording-player panel">
+              <section key={selectedEvent.id} ref={showPlayer} className="recording-player panel">
                 <iframe
                   src={youtubeEmbedUrl(selectedEvent.recordingUrl)!}
                   title={`${selectedEvent.title} recording`}
