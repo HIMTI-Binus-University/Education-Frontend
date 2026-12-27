@@ -173,7 +173,7 @@ Light mode is intentional to match that reference and support studying. Home's a
 - Rounded white panels, semantic icon tiles, and linked resource rows.
 - Spacious discovery, denser reading and scheduling.
 
-Ground truth: `src/main.tsx`, `src/index.css`, `tailwind.config.js`, and the shared components. Product commitments live in `PRODUCT.md`; surface composition lives in `.impeccable/surfaces/education.md`. The unchanged local HIMTI logo is `public/logo-himti.png`, sourced from the Internal repository with embedded provenance; see `docs/ASSETS.md`.
+Ground truth: `src/main.tsx`, `src/index.css`, `tailwind.config.js`, and the shared components. Product commitments live in `PRODUCT.md`; surface composition lives in `.impeccable/surfaces/education.md`. The local HIMTI logo is `public/logo-himti.png`, resized from the Internal repository's copy; see `docs/ASSETS.md`.
 
 Home ground truth is `src/pages/home/index.tsx`, `watch-field.tsx`, `watch-geometry.ts`, and `launcher.css`. Launcher tokens are scoped additions, not a replacement palette or a repair of unrelated historical token drift.
 
