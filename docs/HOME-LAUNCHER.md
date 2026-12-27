@@ -2,6 +2,8 @@
 
 ## Production data override
 
+Home no longer has a semester filter, courses have no semester, and links carry only the course. Semester mentions below are historical.
+
 The application no longer imports any academic fixtures or displays demo notices/count labels. Courses/metadata/events come exclusively from the public catalog API; Reader documents are requested separately. Empty, loading and error states remain; failed requests never substitute fake records. [API-CONTRACT.md](../API-CONTRACT.md) is authoritative for integration and [README](../README.md) for deployment. Demo catalogs and old local-data claims below are historical design/test records, not current runtime behavior. Interaction geometry/motion stays as approved.
 
 Production cleanup gate: Hard PASS (51 tests, lint/build, runtime response validation, no production fixture imports, dependency production audit reports zero vulnerabilities); Purpose PASS (only real API data, honest error/empty states, no replacement imagery or invented content); Liveliness PASS (existing palette/dials/motion retained); Craft PASS (built bundle tested at 1440/390/320px: empty Home/Search/Courses/Responsi/Schedule/Videos, 404 Reader, error/retry, invalid HTML response, metadata-only search and one on-demand Reader fetch; no page errors or overflow, mobile render inspected). API responses in browser tests are intercepted test payloads, not data shipped by the app or certification of a live backend. Actual backend/hosting remain a go-live prerequisite.

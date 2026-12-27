@@ -173,7 +173,7 @@ Light mode is intentional to match that reference and support studying. Home's a
 - Rounded white panels, semantic icon tiles, and linked resource rows.
 - Spacious discovery, denser reading and scheduling.
 
-Ground truth: `src/main.tsx`, `src/index.css`, `tailwind.config.js`, and the shared components. Product commitments live in `PRODUCT.md`; surface composition lives in `.impeccable/surfaces/education.md`. The unchanged local HIMTI logo is `public/logo-himti.png`, sourced from the Internal repository with embedded provenance; see `docs/ASSETS.md`.
+Ground truth: `src/main.tsx`, `src/index.css`, `tailwind.config.js`, and the shared components. Product commitments live in `PRODUCT.md`; surface composition lives in `.impeccable/surfaces/education.md`. The local HIMTI logo is `public/logo-himti.png`, resized from the Internal repository's copy; see `docs/ASSETS.md`.
 
 Home ground truth is `src/pages/home/index.tsx`, `watch-field.tsx`, `watch-geometry.ts`, and `launcher.css`. Launcher tokens are scoped additions, not a replacement palette or a repair of unrelated historical token drift.
 
@@ -184,7 +184,7 @@ Primary blue identifies actionable controls, links, focus, and selection. Its da
 
 Home uses white/primary for Search and Back, alternating primary/navy course buttons, and a navy selected-course identity. Both Materi Responsi and Study Club resource links use primary/white. Launcher-outline bounds white circles without adding another accent.
 
-The native semester select filters visible courses, not a navigation stage. Launcher-hover-outline is a decorative hover boundary; launcher-search-outline bounds the morphed input. Neither introduces a new text color.
+Home no longer has a semester filter and courses have no semester; mentions of either in this file are historical. Launcher-hover-outline is a decorative hover boundary; launcher-search-outline bounds the morphed input. Neither introduces a new text color.
 
 ### Neutral
 Ink carries headings and control text; muted carries supporting context. Surface and background separate white panels from the cool page. Line supplies restrained boundaries; pale and nav-active identify selected or supporting areas. The source also uses soft blue gradients behind the page and icon tiles to reproduce the reference, not a decorative grid.
