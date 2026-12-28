@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { LayoutGroup, MotionConfig, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowUpRight, BookOpen, Megaphone, Search, Users } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BookOpen, Search, Users } from "lucide-react";
+import { AnnouncementHorn } from "../../components/announcement-popup";
 import HomeSearch from "../../components/home-search";
 import { CourseIcon } from "../../components/resources";
 import { useEducationData } from "../../api/education/queries";
@@ -76,12 +77,13 @@ export default function HomePage() {
             {mode === "home" && announcement && announcementHref && (
               <div className="launcher-announcement-wrap">
                 <a
+                  id="home-announcement"
                   className="launcher-announcement"
                   href={announcementHref}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <Megaphone size={18} aria-hidden="true" />
+                  <AnnouncementHorn />
                   <span>{announcement.text}</span>
                   <ArrowUpRight size={20} aria-hidden="true" />
                   <span className="sr-only"> (opens in a new tab)</span>

@@ -2347,42 +2347,166 @@ html:has(.announcement-popup[open]) {
   overflow: hidden;
 }
 .announcement-popup {
-  width: min(440px, calc(100% - 32px));
-  max-height: calc(100dvh - 48px);
+  width: min(460px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
   margin: auto;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 26px;
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 20px 64px #0b245233;
+  box-shadow: 0 24px 90px #061d4b4d;
 }
 .announcement-popup::backdrop {
-  background: #0b245266;
+  background: #0b245269;
+  backdrop-filter: blur(5px);
 }
-.announcement-popup > div {
-  padding: clamp(18px, 5vw, 28px);
+.announcement-card {
+  position: relative;
+  text-align: center;
+  padding-bottom: clamp(24px, 6vw, 36px);
+  background:
+    linear-gradient(transparent, white 175px),
+    linear-gradient(#2174d612 1px, transparent 1px) center top / 26px 26px,
+    linear-gradient(90deg, #2174d612 1px, transparent 1px) center top / 26px 26px,
+    #dcedff;
 }
-.announcement-popup header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 18px;
+html:has(.announcement-popup[open]) #home-announcement {
+  visibility: hidden;
+}
+.announcement-art {
+  display: grid;
+  place-items: center;
+}
+.announcement-art svg {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+.announcement-art .announcement-horn {
+  width: 31%;
+  filter: drop-shadow(0 6px 5px #004cb52b);
+}
+.launcher-announcement .announcement-horn {
+  width: 25px;
+  height: 25px;
+}
+.announcement-card h2 {
+  font-size: 14px;
   font-weight: 700;
-}
-.announcement-popup header > svg {
   color: var(--primary);
-  flex-shrink: 0;
 }
 .announcement-popup .icon-button {
-  margin-left: auto;
-  flex-shrink: 0;
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  border-radius: 50%;
+  background: #ffffffcf;
+  width: 38px;
+  height: 38px;
+  outline-offset: 1px;
+  outline-width: 2px;
 }
-.announcement-popup p {
-  margin: 16px 0 24px;
+.announcement-popup .icon-button:hover {
+  background: white;
+  color: var(--primary);
+}
+.announcement-card p {
+  margin: 10px auto 26px;
+  width: 84%;
+  font-size: clamp(21px, 5vw, 27px);
+  font-weight: 750;
+  letter-spacing: -0.035em;
   overflow-wrap: anywhere;
   white-space: pre-line;
-  line-height: 1.65;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.announcement-card .long-message {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: normal;
+}
+.announcement-card .button {
+  padding-inline: 30px;
+  border-radius: 999px;
+  font-size: 15px;
+  box-shadow: 0 6px 16px #0059d62e;
+}
+.announcement-card .button svg {
+  transition: transform 180ms ease;
+}
+.announcement-card .button:is(:hover, :focus-visible) svg {
+  transform: translate(2px, -2px);
+}
+.announcement-popup[data-closing] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+.announcement-popup[data-closing] .announcement-card,
+.announcement-popup .launcher-announcement {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  max-width: none;
+}
+.announcement-popup[data-closing] .announcement-card {
+  width: var(--card-width);
+  animation: announcement-fold 315ms ease-in forwards;
+}
+.announcement-popup[data-closing] .announcement-card .announcement-horn {
+  visibility: hidden;
+}
+.announcement-popup .launcher-announcement {
+  background: transparent;
+  border-color: transparent;
+}
+.announcement-popup .launcher-announcement > :not(.announcement-horn) {
+  animation: announcement-label 245ms 335ms ease-out both;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .announcement-popup[open]:not([data-closing]) {
+    animation: announcement-open 360ms cubic-bezier(.2,.85,.35,1.15);
+  }
+  .announcement-popup::backdrop {
+    animation: announcement-fade 240ms ease-out;
+  }
+  .announcement-popup[data-closing]::backdrop {
+    animation: announcement-clear 550ms ease forwards;
+  }
+  .announcement-art .announcement-horn {
+    animation: announcement-call 630ms 90ms cubic-bezier(.2,.8,.3,1) backwards;
+  }
+  .announcement-sparks {
+    animation: announcement-fade 300ms 510ms backwards;
+  }
+}
+@keyframes announcement-open {
+  from { opacity: 0; transform: translateY(18px) scale(.95); }
+}
+@keyframes announcement-fade {
+  from { opacity: 0; }
+}
+@keyframes announcement-clear {
+  to { opacity: 0; }
+}
+@keyframes announcement-fold {
+  to { opacity: 0; transform: scale(.45); }
+}
+@keyframes announcement-call {
+  from { opacity: 0; transform: rotate(16deg) scale(.65); }
+  55% { opacity: 1; transform: rotate(-8deg) scale(1.08); }
+  78% { transform: rotate(3deg) scale(.98); }
+}
+@keyframes announcement-label {
+  from { opacity: 0; transform: translateY(7px); }
 }
 .brand-intro {
   position: fixed;
