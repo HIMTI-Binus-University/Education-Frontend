@@ -57,7 +57,7 @@ describe("public Education Site", () => {
     });
     const filter = await screen.findByRole("combobox", { name: "Content Type" });
     await user.selectOptions(filter, "Lecturer video");
-    expect(screen.getByText("ALGO · 1 summary · 1 video · 1 session")).toBeInTheDocument();
+    expect(screen.getByText("ALGO", { selector: ".course-resources" })).toBeInTheDocument();
     await user.selectOptions(filter, "Study club");
     expect(screen.queryByText("Algorithm & Programming")).not.toBeInTheDocument();
     expect(screen.getByText("Database Systems")).toBeInTheDocument();
@@ -289,7 +289,7 @@ describe("public Education Site", () => {
       screen.getByLabelText("Contributors").querySelector("li"),
     ).toBeNull();
   });
-  it("groups Responsi by course and lists material titles only inside the course", async () => {
+  it("redirects the old Responsi landing page to Courses and keeps summary links", async () => {
     const user = userEvent.setup();
     mount("/responsi", {
       courses,
@@ -303,6 +303,13 @@ describe("public Education Site", () => {
         },
       ],
     });
+    expect(await screen.findByRole("textbox", { name: "Find a course" })).toBeInTheDocument();
+    for (const name of ["Main navigation", "Footer navigation"]) {
+      const nav = within(screen.getByRole("navigation", { name }));
+      expect(nav.getAllByRole("link").map(link => link.textContent)).toEqual([
+        "Home", "Courses", "Schedule", "Videos",
+      ]);
+    }
     const course = await screen.findByRole("link", {
       name: /Algorithm & Programming/,
     });
@@ -850,7 +857,6 @@ describe("public Education Site", () => {
 
   it.each([
     ["/courses", "Courses"],
-    ["/responsi", "Responsi"],
     ["/study-clubs", "Schedule"],
     ["/videos", "Videos"],
   ])("uses one name for %s in the menu, breadcrumb and browser tab", (path, name) => {

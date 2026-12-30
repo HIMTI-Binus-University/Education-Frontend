@@ -44,7 +44,6 @@ import {
   safeExternalUrl,
   youtubeEmbedUrl,
   resolveCourseIcon,
-  courseMetadata,
   eventLocation,
   resolveCourseBadge,
   type CourseBadge,
@@ -178,7 +177,7 @@ export function CourseCard({
         <h3>{course.name}</h3>
         {detailed && course.description.trim() && <p>{course.description}</p>}
         <div className="course-card-meta">
-          <span className="course-resources">{courseMetadata(course, data)}</span>
+          <span className="course-resources">{course.code}</span>
           <CourseBadgePill badge={resolveCourseBadge(course.id, data)} />
         </div>
       </div>
@@ -229,7 +228,7 @@ export function SummaryCourses({ data }: { data: EducationData }) {
             <CourseIcon course={course} />
             <div className="row-copy">
               <h3>{course.name}</h3>
-              <p>{courseMetadata(course, data)}</p>
+              <p>{course.code}</p>
             </div>
             <ChevronRight
               className="row-chevron"

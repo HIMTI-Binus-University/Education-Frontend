@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import {
   Search,
   ArrowLeft,
@@ -28,6 +28,10 @@ const SummaryContent = lazy(() => import("../../components/summary-content"));
 
 export default function SummariesPage() {
   const [params, setParams] = useSearchParams();
+  // Keep filtered bookmarks and the material search available under Courses.
+  if (!params.has("q") && !params.has("course")) {
+    return <Navigate to="/courses" replace />;
+  }
   const search = params.get("q") ?? "";
   const course = params.get("course") ?? "";
   return (
@@ -45,13 +49,12 @@ export default function SummariesPage() {
           : new Set(results.map((summary) => summary.courseId)).size;
         const update = (key: string, value: string) => {
           const next = new URLSearchParams(params);
-          if (value) next.set(key, value);
-          else next.delete(key);
+          next.set(key, value);
           setParams(next, { replace: true });
         };
         return (
           <div className="page-content">
-            <Breadcrumb items={[{ label: "Responsi" }]} />
+            <Breadcrumb items={[{ label: "Courses", to: "/courses" }, { label: "Responsi" }]} />
             <div className="page-heading">
               <h1>A little clarity before your exam.</h1>
               <p>
@@ -119,7 +122,7 @@ export default function SummariesPage() {
                 action={
                   <button
                     className="button secondary"
-                    onClick={() => setParams({})}
+                    onClick={() => setParams({ q: "" })}
                   >
                     Clear filters
                   </button>
@@ -186,10 +189,10 @@ export function ReaderPage() {
           <div className="page-content reader-page">
             <Breadcrumb
               items={[
-                { label: "Responsi", to: "/responsi" },
+                { label: "Courses", to: "/courses" },
                 {
                   label: course?.name ?? "Course",
-                  to: `/responsi?course=${summary.courseId}`,
+                  to: `/courses/${summary.courseId}`,
                 },
                 { label: summary.title },
               ]}

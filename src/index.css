@@ -1995,7 +1995,6 @@ input::placeholder {
   }
   .section-title {
     gap: 13px;
-    align-items: flex-start;
   }
   .section-title > .icon-tile {
     width: 44px;

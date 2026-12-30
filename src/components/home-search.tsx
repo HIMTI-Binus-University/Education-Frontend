@@ -88,9 +88,7 @@ export default function HomeSearch() {
   function submit(event: FormEvent) {
     event.preventDefault();
     setOpen(false);
-    navigate(
-      `/responsi${search.trim() ? `?q=${encodeURIComponent(search.trim())}` : ""}`,
-    );
+    navigate(search.trim() ? `/responsi?q=${encodeURIComponent(search.trim())}` : "/courses");
   }
 
   function keyDown(event: KeyboardEvent<HTMLInputElement>) {
