@@ -2,7 +2,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, GraduationCap, Search } from "lucide-react";
 import { useNow } from "../../hooks/use-now";
 import DataBoundary, { NotFound } from "../../components/data-boundary";
-import { courseBadges, courseMetadata, findCourses, resolveCourseBadge } from "../../data/education";
+import { courseBadges, findCourses, resolveCourseBadge } from "../../data/education";
 import {
   CalendarDays,
   FileText,
@@ -150,7 +150,7 @@ export function CoursePage() {
                 <div className="reader-meta course-meta">
                   <span>
                     <GraduationCap size={18} />
-                    {courseMetadata(course, data)}
+                    {course.code}
                   </span>
                   <CourseBadgePill badge={badge} />
                 </div>

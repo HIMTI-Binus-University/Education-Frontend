@@ -2179,20 +2179,37 @@ input::placeholder {
     right: 18px;
   }
   .course-heading {
-    align-items: flex-start;
-    gap: 16px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    overflow-wrap: anywhere;
+  }
+  .course-heading > div {
+    display: contents;
   }
   .course-heading > .icon-tile {
-    width: 64px;
-    height: 64px;
-    border-radius: 16px;
+    width: clamp(48px, 14vw, 52px);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 13px;
   }
   .course-heading > .icon-tile svg {
     width: 28px;
     height: 28px;
   }
   .course-heading h1 {
-    font-size: 26px;
+    font-size: clamp(23px, 6.5vw, 26px);
+    line-height: 1.2;
+  }
+  .course-heading .course-meta,
+  .course-heading > div > p:last-of-type {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+  .course-heading .course-meta {
+    grid-row: 2;
+    gap: 8px;
   }
   .context-label {
     font-size: 10px;

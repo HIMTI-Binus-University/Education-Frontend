@@ -792,6 +792,30 @@ describe("public Education Site", () => {
     expect(screen.getByRole("link", { name: /Calculus/ })).toHaveTextContent("Notes only");
   });
 
+  it.each([
+    ["algorithm", "ALGO", "Lecturer video"],
+    ["database", "DB", "Study club"],
+    ["calculus", "CALC", "Notes only"],
+  ])("shows just the code and resource badge in the %s course header", (id, code, badge) => {
+    mount(`/courses/${id}`, {
+      courses, summaries, events,
+      videos: [{ id: "intro", title: "Intro", courseId: "algorithm", tutor: "Andi", youtubeVideoId: "abcdefghijk", youtubeUrl: "https://youtu.be/abcdefghijk" }],
+    });
+    const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
+    const meta = header.querySelector(".course-meta")!;
+    expect(Array.from(meta.children, item => item.textContent)).toEqual([code, badge]);
+    expect(header).toHaveTextContent(courses.find(course => course.id === id)!.description);
+  });
+
+  it("keeps a long course title and code without empty description or badge placeholders", () => {
+    const course = { ...courses[0], name: "Design and Analysis of Algorithms", code: "COMP6106001", description: "  " };
+    mount(`/courses/${course.id}`, { courses: [course], summaries: [], events: [] });
+    const header = screen.getByRole("heading", { level: 1, name: course.name }).closest("header")!;
+    expect(header.querySelector(".course-meta")?.textContent).toBe(course.code);
+    expect(header.querySelector(".course-badge")).toBeNull();
+    expect(header.querySelector("p")).toBeNull();
+  });
+
   it("keeps unpublished course resources empty instead of borrowing another course's data", async () => {
     mount("/courses/networks");
     expect(
