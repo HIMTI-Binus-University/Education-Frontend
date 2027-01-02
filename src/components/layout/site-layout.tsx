@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import AppOpening from "../app-opening";
 import AnnouncementPopup from "../announcement-popup";
+import ThemeToggle from "../theme-toggle";
 
 const links = [
   { to: "/", label: "Home" },
@@ -64,17 +65,6 @@ export default function SiteLayout() {
       </a>
       <header className="site-header">
         <Brand />
-        <button
-          ref={menuButtonRef}
-          className="menu-toggle"
-          type="button"
-          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-          aria-expanded={menuOpen}
-          aria-controls="main-navigation"
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          {menuOpen ? <X size={23} /> : <Menu size={23} />}
-        </button>
         <nav
           ref={navigationRef}
           id="main-navigation"
@@ -95,6 +85,18 @@ export default function SiteLayout() {
             </NavLink>
           ))}
         </nav>
+        <ThemeToggle />
+        <button
+          ref={menuButtonRef}
+          className="menu-toggle"
+          type="button"
+          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+          aria-expanded={menuOpen}
+          aria-controls="main-navigation"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          {menuOpen ? <X size={23} /> : <Menu size={23} />}
+        </button>
       </header>
       <main id="main" tabIndex={-1}>
         <div

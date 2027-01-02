@@ -159,11 +159,13 @@
   .watch-bubble-surface { transition: none; }
 }
 @media (max-width: 640px) {
-  .home-launcher { padding: 112px 16px 22px; }
-  .launcher-announcement { border-radius: 16px; padding: 10px 12px; gap: 10px; }
-  .launcher-heading h1 { font-size: clamp(30px, 7vw, 40px); }
-  .launcher-heading > p { font-size: 12px; }
-  .watch-viewport { height: 420px; margin-top: 24px; border-radius: 24px; }
+  .home-launcher { padding: 82px 12px 12px; }
+  .launcher-announcement-wrap { margin-bottom: 8px; }
+  .launcher-announcement { border-radius: 14px; min-height: 40px; padding: 6px 10px 6px 12px; gap: 8px; font-size: 12px; }
+  .launcher-heading h1 { font-size: clamp(28px, 7vw, 36px); line-height: 1.12; }
+  .launcher-heading > p { font-size: 12px; margin-top: 6px; }
+  .launcher-filters { margin-top: 6px; }
+  .watch-viewport { height: 440px; margin-top: 8px; border-radius: 24px; }
   .watch-viewport.is-search { height: auto; }
   .watch-bubble-content { gap: 6px; padding: 10px; }
   .watch-bubble-content > svg { width: 30px; height: 30px; }
@@ -171,8 +173,8 @@
   .home-search-icon-slot { width: 20px; }
   .watch-search-panel > .is-bar-icon { left: 17px; top: 26px; width: 20px; height: 20px; }
   .learning-bubble { font-size: 12px; }
-  .bubble-instructions { flex-direction: column; gap: 0; }
-  .bubble-instructions p { font-size: 10px; }
+  .bubble-instructions { flex-direction: row; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px; }
+  .bubble-instructions p { font-size: 11px; }
   .watch-search-panel { width: calc(100% - 80px); margin-left: 72px; margin-right: 8px; }
   .watch-search-panel .search-suggestions { width: calc(100% + 80px); margin-left: -72px; }
   .watch-back-anchor { width: 64px; height: 64px; top: 4px; }
@@ -192,4 +194,100 @@
   .is-home .launcher-filters { margin-top: clamp(12px, 2.4svh, 24px); }
   .is-home .watch-viewport { flex: 1 1 auto; height: auto; min-height: 280px; max-height: 500px; margin-top: clamp(16px, 3svh, 32px); }
   .is-home .watch-viewport.is-search { flex: 0 1 auto; min-height: 0; max-height: none; }
+}
+
+/* Dark theme for Home launcher */
+html[data-theme="dark"] .launcher-announcement {
+  background: #0c1c33;
+  border-color: #1c3e6b;
+  color: #e2f1ff;
+}
+html[data-theme="dark"] .launcher-announcement svg:last-of-type {
+  background: #22a8ff;
+  color: #041326;
+}
+html[data-theme="dark"] .launcher-announcement:is(:hover, :focus-visible) {
+  background: #112645;
+  border-color: #2f66ad;
+}
+html[data-theme="dark"] .launcher-announcement .announcement-horn path:first-child {
+  fill: #0c1c33;
+  stroke: #0c1c33;
+}
+html[data-theme="dark"] .launcher-heading h1 {
+  color: #e4f1ff;
+}
+html[data-theme="dark"] .launcher-heading h1 span {
+  color: #2ea8ff;
+}
+html[data-theme="dark"] .launcher-heading h1 .launcher-handwritten {
+  color: #38b6ff;
+}
+html[data-theme="dark"] .watch-atmosphere {
+  background: radial-gradient(ellipse at center, #1882ff3d, #0e60dc14 50%, transparent 74%);
+}
+html[data-theme="dark"] .watch-atmosphere::after {
+  background-image: radial-gradient(circle, #48b2ff6b 1px, transparent 1.2px);
+}
+html[data-theme="dark"] .bubble-tone-0 {
+  background: #081322;
+  box-shadow:
+    inset 0 0 0 1.5px #1c3a63,
+    0 16px 32px -14px #000000cc,
+    0 0 28px -8px #2ea8ff33;
+}
+html[data-theme="dark"] .learning-bubble:has(.bubble-tone-0) {
+  color: #4cc2ff;
+}
+html[data-theme="dark"] .bubble-tone-2 {
+  background: radial-gradient(circle at 32% 28%, #a6e3ff 0%, #7ed0ff 60%, #62bef8 100%);
+  box-shadow:
+    0 14px 32px -12px #38b6ff61,
+    inset 0 1px 0 #ffffff73;
+}
+html[data-theme="dark"] .learning-bubble:has(.bubble-tone-2) {
+  color: #051830;
+}
+html[data-theme="dark"] .watch-course-badge {
+  background: #05183024;
+  color: #051830;
+}
+html[data-theme="dark"] .learning-bubble:hover .watch-bubble-surface {
+  box-shadow:
+    inset 0 0 0 2px #5cc8ff,
+    0 18px 34px -14px #38b6ff73;
+}
+html[data-theme="dark"] .is-selected .learning-bubble .watch-bubble-surface {
+  box-shadow:
+    0 0 0 4px #060d18,
+    0 0 0 7px #38b6ff,
+    0 18px 34px -10px #38b6ff80;
+}
+html[data-theme="dark"] .watch-edge-hint {
+  background: #0a1729;
+  border-color: #214575;
+  color: #b8dcff;
+  box-shadow: 0 4px 14px #00000080;
+}
+html[data-theme="dark"] .watch-edge-hint:hover {
+  background: #122847;
+  border-color: #38b6ff;
+}
+html[data-theme="dark"] .watch-search-surface {
+  background: #0c192b;
+  box-shadow:
+    inset 0 0 0 1px #244a7d,
+    0 12px 32px -14px #000000b3;
+}
+html[data-theme="dark"] .is-home .watch-search-panel .hero-search {
+  background: #0c192b;
+}
+html[data-theme="dark"] .watch-search-panel > .is-bar-icon {
+  color: #4cc2ff;
+}
+html[data-theme="dark"] .watch-search-panel .search-stage::before {
+  background: radial-gradient(ellipse at center, #38b6ff47, #0065e826 42%, transparent 72%);
+}
+html[data-theme="dark"] .watch-search-panel .search-stage::after {
+  background: radial-gradient(circle, #48b2ff5e 1px, transparent 1.5px) 0 0 / 8px 8px;
 }
