@@ -27,6 +27,24 @@ describe("ThemeToggle", () => {
     Reflect.deleteProperty(window, "matchMedia");
   });
 
+  it("defaults to light mode even when system prefers dark", () => {
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: vi.fn((query: string) => ({
+        matches: query === "(prefers-color-scheme: dark)",
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    });
+
+    render(<ThemeToggle />);
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(
+      screen.getByRole("button", { name: "Switch to dark mode" }),
+    ).toBeInTheDocument();
+  });
+
   it("toggles between light and dark mode and persists the choice", async () => {
     const user = userEvent.setup();
     render(<ThemeToggle />);

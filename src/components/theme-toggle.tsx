@@ -14,14 +14,12 @@ function readInitialTheme(): Theme {
     if (attr === "dark" || attr === "light") return attr;
   }
   try {
-    const saved = window.localStorage?.getItem?.(storageKey);
-    if (saved === "dark" || saved === "light") return saved;
+    return window.localStorage?.getItem?.(storageKey) === "dark"
+      ? "dark"
+      : "light";
   } catch {
-    /* Storage restrictions fall back to media preference. */
+    return "light";
   }
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
 }
 
 function applyThemeToDocument(theme: Theme) {
