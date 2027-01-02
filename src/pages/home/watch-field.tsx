@@ -200,10 +200,11 @@ export default function WatchField({ items, sceneId, search, status, focusId }: 
     const element = viewport.current;
     if (!element) return;
     const measure = () => {
-      const reserve = window.innerWidth <= 640 ? 110 : 86;
+      const mobile = window.innerWidth <= 640;
+      const reserve = mobile ? 56 : 86;
       let top = 0;
       for (let node: HTMLElement | null = element; node; node = node.offsetParent as HTMLElement | null) top += node.offsetTop;
-      setAvailableHeight(Math.max(240, Math.floor(window.innerHeight - top - reserve)));
+      setAvailableHeight(Math.max(mobile ? 380 : 240, Math.floor(window.innerHeight - top - reserve)));
     };
     measure();
     window.addEventListener("resize", measure);
