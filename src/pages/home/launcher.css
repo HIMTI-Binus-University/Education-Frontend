@@ -248,6 +248,10 @@ html[data-theme="dark"] .bubble-tone-2 {
 html[data-theme="dark"] .learning-bubble:has(.bubble-tone-2) {
   color: #051830;
 }
+html[data-theme="dark"] .watch-bubble-content .icon-tile {
+  background: transparent;
+  color: inherit;
+}
 html[data-theme="dark"] .watch-course-badge {
   background: #05183024;
   color: #051830;
